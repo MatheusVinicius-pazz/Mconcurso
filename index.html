@@ -3,1402 +3,1246 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulado Oficial IBGE 2027 - Cesgranrio (60 Questões)</title>
+  <title>Mconcurso — Plataforma de Simulados</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- MathJax para renderizar equações matemáticas limpas -->
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
-      svg: { fontCache: 'global' }
-    };
-  </script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    /* Barra de rolagem discreta */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .option-card {
+      transition: all 0.15s ease;
+    }
+    .option-card:hover:not(.disabled-opt) {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- TELA INICIAL (LOBBY DA PROVA) -->
-  <div id="start-screen" class="flex-1 flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-10">
-      <div class="flex items-center gap-3 mb-4">
-        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
-          Simulado Oficial • IBGE 2027
-        </span>
-      </div>
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-xs sm:text-sm text-amber-900 space-y-1.5">
-        <p class="font-bold">Regras deste Simulado:</p>
-        <ul class="list-disc pl-5 space-y-1">
-          <li>Enquanto a prova estiver em andamento, <strong>você não saberá se acertou ou errou</strong>.</li>
-          <li>Use o <strong>Cartão-Resposta</strong> à direita para visualizar questões <strong>Respondidas</strong>, <strong>Puladas (Em Branco)</strong> e <strong>Marcadas para Revisão</strong>.</li>
-          <li>Ao clicar em <strong>Finalizar Prova</strong>, você verá sua nota por disciplina e o gabarito comentado completo.</li>
-        </ul>
-      </div>
-
-      <!-- SELEÇÃO DE DISCIPLINAS -->
-      <div class="mb-6">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-bold text-slate-800">Escolha as disciplinas da sua prova:</span>
-          <span id="start-selection-summary" class="text-xs font-semibold text-blue-600">60 questões • 04:00:00</span>
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border border-slate-100">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center shadow-lg shadow-blue-600/30">
+          MC
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 border-blue-200 bg-blue-50/40 cursor-pointer hover:bg-blue-50 transition">
-            <input type="checkbox" id="chk-pt" checked onchange="updateStartSummary()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
-            <div>
-              <div class="text-xs font-bold text-slate-900">Língua Portuguesa</div>
-              <div class="text-[11px] text-slate-500">15 questões (1h)</div>
-            </div>
-          </label>
-          <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 border-blue-200 bg-blue-50/40 cursor-pointer hover:bg-blue-50 transition">
-            <input type="checkbox" id="chk-mat" checked onchange="updateStartSummary()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
-            <div>
-              <div class="text-xs font-bold text-slate-900">Matemática</div>
-              <div class="text-[11px] text-slate-500">15 questões (1h)</div>
-            </div>
-          </label>
-          <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 border-blue-200 bg-blue-50/40 cursor-pointer hover:bg-blue-50 transition">
-            <input type="checkbox" id="chk-tec" checked onchange="updateStartSummary()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
-            <div>
-              <div class="text-xs font-bold text-slate-900">Conhec. Técnicos</div>
-              <div class="text-[11px] text-slate-500">30 questões (2h)</div>
-            </div>
-          </label>
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900 leading-tight">Mconcurso</h1>
+          <p class="text-xs font-medium text-slate-500">Plataforma de Simulados & Desempenho</p>
         </div>
-        <p id="start-error" class="hidden text-xs font-semibold text-rose-600 mt-2">Selecione pelo menos uma disciplina para iniciar.</p>
       </div>
 
-      <button onclick="startExam()" class="w-full py-4 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-base sm:text-lg shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
-        <span>Iniciar Prova Agora</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-      </button>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="login-user" class="block text-xs font-bold text-slate-700 mb-1.5">Usuário</label>
+          <input
+            id="login-user"
+            type="text"
+            placeholder="Digite seu usuário"
+            required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition"
+          />
+        </div>
+        <div>
+          <label for="login-pass" class="block text-xs font-bold text-slate-700 mb-1.5">Senha</label>
+          <input
+            id="login-pass"
+            type="password"
+            placeholder="Digite sua senha"
+            required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition"
+          />
+        </div>
+
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+          Usuário ou senha incorretos. Tente novamente.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition cursor-pointer"
+        >
+          Entrar na Plataforma
+        </button>
+      </form>
     </div>
   </div>
 
-  <!-- TELA DA PROVA EM ANDAMENTO / REVISÃO FINAL -->
-  <div id="exam-screen" class="hidden flex-1 flex flex-col">
-    <!-- BARRA SUPERIOR FIXA (CRONÔMETRO + PROGRESSO + FINALIZAR) -->
-    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- Título e Disciplina -->
+  <!-- ==================== APP PRINCIPAL (PAINEL + SIMULADOS) ==================== -->
+  <div id="app-screen" class="hidden flex-1 flex flex-col">
+    <!-- Cabeçalho com Guias -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm">
-            IBGE
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">
+            MC
           </div>
           <div>
-            <div class="text-sm font-bold text-slate-900 leading-tight">Simulado Oficial 2027</div>
-            <div id="header-status-badge" class="text-xs font-medium text-blue-600">Modo Prova Real • Sem Spoilers</div>
+            <div class="text-sm font-extrabold text-slate-900 leading-tight">Mconcurso</div>
+            <div class="text-[11px] font-medium text-slate-500">Olá, <span class="text-blue-600 font-bold">matheus123zn</span></div>
           </div>
         </div>
 
-        <!-- Cronômetro Central -->
-        <div id="timer-box" class="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl shadow-inner">
-          <svg class="w-4 h-4 text-emerald-400" id="timer-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span id="timer-display" class="font-mono text-base sm:text-lg font-extrabold tracking-wider">04:00:00</span>
-          <button id="pause-btn" onclick="togglePause()" title="Pausar/Retomar cronômetro" class="ml-1 text-xs px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+        <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button
+            id="tab-btn-painel"
+            onclick="switchTab('painel')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer"
+          >
+            Painel
+          </button>
+          <button
+            id="tab-btn-simulados"
+            onclick="switchTab('simulados')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            Simulados
+          </button>
+        </nav>
+
+        <button
+          onclick="logout()"
+          class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition cursor-pointer"
+        >
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+      <!-- ===== GUIA: PAINEL ===== -->
+      <section id="tab-painel" class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Painel de Desempenho</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Acompanhe sua evolução e filtre pelo concurso que está praticando.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="contest-filter" class="text-xs font-bold text-slate-600">Concurso:</label>
+            <select
+              id="contest-filter"
+              onchange="renderDashboard()"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-blue-500"
+            >
+              <option value="all">Todos os concursos</option>
+              <option value="IBGE 2027">IBGE 2027</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cards de Resumo -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="text-xs font-bold text-slate-500 mb-1">Simulados Concluídos</div>
+            <div id="dash-attempts" class="text-3xl font-extrabold text-slate-900">0</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="text-xs font-bold text-slate-500 mb-1">Aproveitamento Médio</div>
+            <div id="dash-avg" class="text-3xl font-extrabold text-blue-600">0%</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="text-xs font-bold text-slate-500 mb-1">Status da Nuvem</div>
+            <div id="cloud-status-badge" class="text-sm font-bold text-emerald-600 mt-2">Conectando ao Firebase...</div>
+          </div>
+        </div>
+
+        <!-- Desempenho por Disciplina -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+          <h3 class="text-sm font-extrabold text-slate-900">Desempenho por Disciplina</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-slate-500">Língua Portuguesa</div>
+              <div id="dash-pt-pct" class="text-2xl font-extrabold text-slate-900 my-1">0%</div>
+              <div class="text-xs text-slate-600">
+                <span class="text-emerald-600 font-bold" id="dash-pt-right">0</span> acertos •
+                <span class="text-rose-600 font-bold" id="dash-pt-wrong">0</span> erros
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-slate-500">Matemática</div>
+              <div id="dash-mat-pct" class="text-2xl font-extrabold text-slate-900 my-1">0%</div>
+              <div class="text-xs text-slate-600">
+                <span class="text-emerald-600 font-bold" id="dash-mat-right">0</span> acertos •
+                <span class="text-rose-600 font-bold" id="dash-mat-wrong">0</span> erros
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-slate-500">Conhec. Técnicos</div>
+              <div id="dash-tec-pct" class="text-2xl font-extrabold text-slate-900 my-1">0%</div>
+              <div class="text-xs text-slate-600">
+                <span class="text-emerald-600 font-bold" id="dash-tec-right">0</span> acertos •
+                <span class="text-rose-600 font-bold" id="dash-tec-wrong">0</span> erros
+              </div>
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs sm:text-sm text-blue-900">
+            <span class="font-bold">Foco recomendado:</span>
+            <span id="dash-focus-text">Finalize um simulado na guia Simulados para gerar seu diagnóstico.</span>
+          </div>
+        </div>
+
+        <!-- Histórico Recente -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Histórico de Tentativas</h3>
+          <div id="cloud-history-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs text-slate-600">
+            <p class="text-slate-400 italic">Nenhum simulado concluído ainda.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== GUIA: SIMULADOS ===== -->
+      <section id="tab-simulados" class="hidden space-y-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Simulados Disponíveis</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Escolha o concurso e configure as disciplinas que deseja praticar.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card Simulado IBGE 2027 -->
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+            <div class="relative h-44 bg-slate-200">
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3ZiOsd7KaW4GCu9Uw1_i8SIvaHMFKbGADI1gW7zL26A&s=10"
+                alt="Capa Simulado IBGE 2027"
+                onerror="this.src='https://placehold.co/800x400/1e3a8a/ffffff?text=Simulado+IBGE+2027'"
+                class="w-full h-full object-cover"
+              />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold shadow">
+                IBGE 2027
+              </span>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col gap-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">12º Censo Agropecuário — IBGE</h3>
+                <p class="text-xs text-slate-500 mt-1">Estilo Cesgranrio • Cronômetro e cartão-resposta sem spoilers.</p>
+              </div>
+
+              <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100">3 disciplinas</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100">Configurável</span>
+              </div>
+
+              <button
+                onclick="openContestConfig('IBGE 2027')"
+                class="mt-auto w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer"
+              >
+                Acesse o simulado →
+              </button>
+            </div>
+          </div>
+
+          <!-- Placeholder para futuros concursos -->
+          <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold mb-3">
+              +
+            </div>
+            <h3 class="text-base font-extrabold text-slate-700">Próximos Concursos</h3>
+            <p class="text-xs text-slate-500 max-w-xs mt-1">
+              O painel do Mconcurso já está pronto para receber novos simulados e filtrar seu desempenho por edital.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== GUIA: CONFIGURAÇÃO DO SIMULADO ===== -->
+      <section id="config-screen" class="hidden space-y-6">
+        <div class="flex items-center gap-3">
+          <button
+            onclick="switchTab('simulados')"
+            class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer"
+          >
+            ← Voltar aos Simulados
+          </button>
+          <div>
+            <h2 id="config-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Configurar Simulado</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Personalize o que você quer praticar antes de iniciar a prova.</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Disciplinas -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">1. Escolha as disciplinas</h3>
+            <div class="space-y-2.5 text-sm font-semibold text-slate-700">
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" id="chk-pt" checked onchange="updateConfigSummary()" class="w-4 h-4 accent-blue-600 rounded" />
+                Língua Portuguesa
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" id="chk-mat" checked onchange="updateConfigSummary()" class="w-4 h-4 accent-blue-600 rounded" />
+                Matemática
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" id="chk-tec" checked onchange="updateConfigSummary()" class="w-4 h-4 accent-blue-600 rounded" />
+                Conhecimentos Técnicos
+              </label>
+            </div>
+          </div>
+
+          <!-- Tempo e Opções -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900">2. Opções da prova</h3>
+            <div>
+              <label for="config-time" class="block text-xs font-bold text-slate-600 mb-1.5">Tempo total (minutos)</label>
+              <input
+                id="config-time"
+                type="number"
+                min="5"
+                max="300"
+                value="20"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="config-shuffle" class="w-4 h-4 accent-blue-600 rounded" />
+              Embaralhar ordem das questões
+            </label>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-900">Total de questões selecionadas:</span>
+              <span id="config-q-count" class="text-lg font-extrabold text-blue-700">0</span>
+            </div>
+
+            <button
+              id="config-start-btn"
+              onclick="startExam(currentContest)"
+              class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer"
+            >
+              Iniciar Prova Agora →
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== TELA DA PROVA ==================== -->
+  <div id="exam-screen" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 shadow-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="backToApp()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition cursor-pointer" title="Voltar ao Painel">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <div id="exam-header-title" class="text-sm font-extrabold text-slate-900">Mconcurso • IBGE 2027</div>
+            <div class="text-[11px] font-medium text-slate-500">
+              <span id="top-answered" class="text-emerald-600 font-bold">0</span>/<span id="top-total-q">0</span> respondidas •
+              <span id="top-skipped" class="text-amber-600 font-bold">0</span> em branco
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="timer-box" class="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl">
+            <span id="timer-display" class="font-mono font-bold text-sm sm:text-base tracking-wider">01:00:00</span>
+          </div>
+          <button id="pause-btn" onclick="togglePause()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
             Pausar
           </button>
-        </div>
-
-        <!-- Contadores e Botão Finalizar -->
-        <div class="flex items-center gap-3">
-          <div class="hidden md:flex items-center gap-3 text-xs font-semibold">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Respondidas: <strong id="top-answered">0</strong>/<span id="top-total-q">60</span>
-            </span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
-              Puladas: <strong id="top-skipped">60</strong>
-            </span>
-          </div>
-
-          <button id="finish-btn" onclick="openFinishModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+          <button id="finish-btn" onclick="openFinishModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
             Finalizar Prova
-          </button>
-          <button id="summary-btn" onclick="showResultBanner()" class="hidden px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
-            Ver Boletim Final
           </button>
         </div>
       </div>
     </header>
 
-    <!-- BANNER DE RESULTADO (APARECE APENAS APÓS FINALIZAR) -->
-    <section id="result-panel" class="hidden bg-slate-900 text-white border-b border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 py-6">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <!-- Boletim após finalizar -->
+    <div id="result-panel" class="hidden max-w-7xl w-full mx-auto px-4 pt-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
-              Prova Finalizada • Gabarito Liberado
-            </span>
-            <h2 class="text-2xl font-extrabold">Desempenho Geral: <span id="score-total" class="text-emerald-400">0/60</span> (<span id="score-percent">0%</span>)</h2>
-            <p id="time-used-text" class="text-sm text-slate-300 mt-1">Tempo utilizado: 00:00:00</p>
+            <h2 class="text-xl font-extrabold text-slate-900">Resultado Final</h2>
+            <p id="time-used-text" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 max-w-2xl">
-            <div id="card-score-pt" class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 font-semibold">Língua Portuguesa</div>
-              <div id="score-pt" class="text-xl font-extrabold text-white mt-0.5">0/15</div>
-              <div class="text-[11px] text-slate-400">Questões 01 a 15</div>
-            </div>
-            <div id="card-score-mat" class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 font-semibold">Matemática</div>
-              <div id="score-mat" class="text-xl font-extrabold text-white mt-0.5">0/15</div>
-              <div class="text-[11px] text-slate-400">Questões 16 a 30</div>
-            </div>
-            <div id="card-score-tec" class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 font-semibold">Conhecimentos Técnicos</div>
-              <div id="score-tec" class="text-xl font-extrabold text-white mt-0.5">0/30</div>
-              <div class="text-[11px] text-slate-400">Questões 31 a 60</div>
-            </div>
-          </div>
-
-          <div class="flex gap-2">
-            <button onclick="backToLobby()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition cursor-pointer">
-              Escolher Disciplinas
-            </button>
+          <div class="flex items-center gap-3">
+            <div id="score-total" class="text-2xl font-extrabold text-blue-600">0/0</div>
+            <div id="score-percent" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold text-lg">0%</div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- OVERLAY DE PAUSA -->
-    <div id="pause-overlay" class="hidden fixed inset-0 z-40 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
-        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <h3 class="text-xl font-extrabold text-slate-900">Prova Pausada</h3>
-        <p class="text-sm text-slate-600 mt-1 mb-5">O cronômetro está parado e as questões foram ocultadas para simular uma pausa real.</p>
-        <button onclick="togglePause()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm cursor-pointer">
-          Retomar Prova
+        <button onclick="backToApp()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+          ← Voltar ao Painel
         </button>
       </div>
     </div>
 
-    <!-- ÁREA PRINCIPAL (QUESTÃO À ESQUERDA + CARTÃO-RESPOSTA À DIREITA) -->
+    <!-- Corpo da Prova -->
     <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- COLUNA DA QUESTÃO ATUAL (8 COLUNAS) -->
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
-        <!-- Cabeçalho da Questão -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+      <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-2">
-            <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-extrabold text-sm">
-              Questão 01
-            </span>
-            <span id="q-subject-badge" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold text-xs">
-              Língua Portuguesa
-            </span>
+            <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Questão 01</span>
+            <span id="q-subject-badge" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Disciplina</span>
           </div>
-
-          <div class="flex items-center gap-2">
-            <button id="flag-btn" onclick="toggleFlag()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-amber-50 text-slate-600 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
-              <span id="flag-btn-text">Marcar para revisar</span>
-            </button>
-            <button id="clear-btn" onclick="clearAnswer()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 text-xs font-semibold transition cursor-pointer">
-              Limpar marcação
-            </button>
-          </div>
-        </div>
-
-        <!-- Enunciado -->
-        <div id="q-text" class="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-line mb-6"></div>
-
-        <!-- Alternativas (A, B, C, D, E) -->
-        <div id="q-options" class="space-y-3"></div>
-
-        <!-- Explicação (Só aparece após finalizar a prova) -->
-        <div id="q-explanation-box" class="hidden mt-6 p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-slate-800">
-          <div class="font-bold text-blue-900 mb-1 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            Comentário do Gabarito:
-          </div>
-          <p id="q-explanation-text" class="leading-relaxed text-slate-700"></p>
-        </div>
-
-        <!-- Navegação Inferior -->
-        <div class="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            Anterior
-          </button>
-
-          <button id="skip-btn" onclick="skipToNextUnanswered()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
-            Pular para próxima em branco →
-          </button>
-
-          <button id="next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer">
-            Próxima
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          <button id="flag-btn" onclick="toggleFlag()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-amber-50 text-xs font-bold text-slate-600 transition cursor-pointer">
+            ⚑ <span id="flag-btn-text">Marcar para revisar</span>
           </button>
         </div>
-      </div>
 
-      <!-- COLUNA DO CARTÃO-RESPOSTA / MAPA DA PROVA (4 COLUNAS) -->
-      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-20">
+        <div id="q-text" class="text-sm sm:text-base text-slate-800 whitespace-pre-line leading-relaxed mb-6"></div>
+        <div id="q-options" class="space-y-3 mb-6"></div>
+
+        <div id="q-explanation-box" class="hidden mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+          <p class="font-bold mb-1">Comentário / Gabarito:</p>
+          <p id="q-explanation-text" class="leading-relaxed"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 disabled:opacity-40 text-xs sm:text-sm font-bold text-slate-700 transition cursor-pointer">
+            ← Anterior
+          </button>
+          <button id="clear-btn" onclick="clearAnswer()" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 transition cursor-pointer">
+            Limpar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+            Próxima →
+          </button>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-24">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wide">Cartão-Resposta</h3>
-          <span class="text-xs font-semibold text-slate-500" id="nav-summary-text">0/60 feitas</span>
+          <h3 class="text-sm font-extrabold text-slate-900">Cartão-Resposta</h3>
+          <span id="nav-summary-text" class="text-xs font-bold text-slate-500">0/0</span>
         </div>
-
-        <!-- Legenda de Status -->
-        <div id="legend-running" class="grid grid-cols-3 gap-1.5 text-[11px] font-medium mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
-            <span>Respondida (<strong id="count-ans">0</strong>)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 inline-block"></span>
-            <span>Pulada (<strong id="count-skip">60</strong>)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
-            <span>Revisar (<strong id="count-flag">0</strong>)</span>
-          </div>
-        </div>
-
-        <div id="legend-finished" class="hidden grid grid-cols-3 gap-1.5 text-[11px] font-medium mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
-            <span>Acerto (<strong id="count-right">0</strong>)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>
-            <span>Erro (<strong id="count-wrong">0</strong>)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded bg-slate-300 inline-block"></span>
-            <span>Branco (<strong id="count-blank-end">0</strong>)</span>
-          </div>
-        </div>
-
-        <!-- Filtros Rápidos -->
-        <div class="flex gap-1.5 mb-4">
-          <button onclick="setFilter('all')" id="filter-all" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 text-white transition cursor-pointer">
-            Todas (<span id="filter-total-q">60</span>)
-          </button>
-          <button onclick="setFilter('skipped')" id="filter-skipped" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
-            Puladas
-          </button>
-          <button onclick="setFilter('flagged')" id="filter-flagged" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
-            Revisar
-          </button>
-        </div>
-
-        <!-- Grade de Botões das Questões -->
-        <div class="max-h-[420px] overflow-y-auto pr-1 space-y-4">
-          <div id="section-pt">
-            <div class="text-[11px] font-bold text-slate-400 uppercase mb-1.5">Língua Portuguesa (01–15)</div>
-            <div id="grid-pt" class="grid grid-cols-5 gap-1.5"></div>
-          </div>
-          <div id="section-mat">
-            <div class="text-[11px] font-bold text-slate-400 uppercase mb-1.5">Matemática (16–30)</div>
-            <div id="grid-mat" class="grid grid-cols-5 gap-1.5"></div>
-          </div>
-          <div id="section-tec">
-            <div class="text-[11px] font-bold text-slate-400 uppercase mb-1.5">Conhecimentos Técnicos (31–60)</div>
-            <div id="grid-tec" class="grid grid-cols-5 gap-1.5"></div>
-          </div>
-        </div>
+        <div id="nav-grid" class="grid grid-cols-5 gap-1.5"></div>
       </aside>
     </main>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO DE ENTREGA DA PROVA -->
+  <!-- MODAL DE FINALIZAÇÃO -->
   <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-extrabold text-slate-900">Entregar Cartão-Resposta?</h3>
-      <p class="text-sm text-slate-600 mt-2">
-        Você respondeu <strong id="modal-answered" class="text-emerald-600">0</strong> de <span id="modal-total-q">60</span> questões e deixou <strong id="modal-skipped" class="text-amber-600">60</strong> em branco (puladas).
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Finalizar Prova?</h3>
+      <p class="text-sm text-slate-600 mb-5">
+        Você respondeu <strong id="modal-answered">0</strong> de <strong id="modal-total-q">0</strong> questões.
       </p>
-      <p id="modal-flag-warning" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-3">
-        Atenção: você ainda tem <strong id="modal-flagged">0</strong> questão(ões) marcada(s) para revisão.
-      </p>
-      <div class="mt-6 flex gap-3">
-        <button onclick="closeFinishModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm cursor-pointer">
-          Voltar à Prova
+      <div class="flex gap-2">
+        <button onclick="closeFinishModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 cursor-pointer">
+          Voltar
         </button>
-        <button onclick="confirmFinishExam()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">
-          Confirmar e Ver Nota
+        <button onclick="confirmFinishExam()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white cursor-pointer">
+          Sim, finalizar!
         </button>
       </div>
     </div>
   </div>
 
+  <!-- FIREBASE (Mconcurso) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvGAVyEqyZGggHS6EIJ24MBDCgOS86gag",
+      authDomain: "mconcurso.firebaseapp.com",
+      projectId: "mconcurso",
+      storageBucket: "mconcurso.firebasestorage.app",
+      messagingSenderId: "1056426033121",
+      appId: "1:1056426033121:web:5c8ba68e2ce6fcaf2d1ca0",
+      measurementId: "G-00FYP1QNDL"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      await signInAnonymously(auth);
+      window.cloudDb = { db, collection, addDoc, getDocs, query, orderBy };
+      document.getElementById('cloud-status-badge').textContent = 'Online (mconcurso)';
+      window.loadCloudHistory();
+    } catch (err) {
+      document.getElementById('cloud-status-badge').textContent = 'Modo Local (offline)';
+      document.getElementById('cloud-status-badge').className = 'text-sm font-bold text-amber-600 mt-2';
+    }
+  </script>
+
+  <!-- LÓGICA DA PLATAFORMA -->
   <script>
-    // BANCO DE 60 QUESTÕES OFICIAIS (15 PORTUGUÊS + 15 MATEMÁTICA + 30 CONHECIMENTOS TÉCNICOS)
-    const QUESTIONS = [
-      // --- LÍNGUA PORTUGUESA (01 a 15) ---
+    const QUESTION_BANK = [
+      // === LÍNGUA PORTUGUESA (15 QUESTÕES) ===
       {
-        id: 1,
-        subject: "Língua Portuguesa",
-        text: "Leia o texto abaixo:\n\n\"As posições do observador e a paisagem\nA posição do observador influencia a maneira como ele vê a paisagem. Isso quer dizer que uma pessoa no alto de um edifício, por exemplo, vê a paisagem de forma diferente de outra pessoa que esteja na rua. No primeiro caso, a paisagem observada será bem mais extensa do que aquela vista pela pessoa que está no plano da rua. Portanto, ao observar determinada paisagem, é importante considerar sua posição em relação a ela.\"\n\nDe acordo com a leitura, assinale a alternativa correta.",
-        options: [
-          "Posições diferentes não alteram a vista do observador.",
-          "A mesma paisagem torna-se mais extensa se observada do alto.",
-          "A paisagem é diferente se vista por dois observadores na mesma posição.",
-          "O observador na rua vê a paisagem mais extensa do que aquele que vê do alto.",
-          "A mesma paisagem torna-se mais extensa se observada da rua."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Leia o texto abaixo:\n\n"As posições do observador e a paisagem\nA posição do observador influencia a maneira como ele vê a paisagem. Isso quer dizer que uma pessoa no alto de um edifício, por exemplo, vê a paisagem de forma diferente de outra pessoa que esteja na rua. No primeiro caso, a paisagem observada será bem mais extensa do que aquela vista pela pessoa que está no plano da rua. Portanto, ao observar determinada paisagem, é importante considerar sua posição em relação a ela."\n\nDe acordo com a leitura, assinale a alternativa correta.',
+        options: ['Posições diferentes não alteram a vista do observador.', 'A mesma paisagem torna-se mais extensa se observada do alto.', 'A paisagem é diferente se vista por dois observadores na mesma posição.', 'O observador na rua vê a paisagem mais extensa do que aquele que vê do alto.', 'A mesma paisagem torna-se mais extensa se observada da rua.'],
         correct: 1,
-        explanation: "O texto afirma explicitamente que 'no primeiro caso' (pessoa no alto de um edifício), 'a paisagem observada será bem mais extensa do que aquela vista pela pessoa que está no plano da rua'."
+        explanation: 'O texto afirma explicitamente que "no primeiro caso" (pessoa no alto de um edifício), "a paisagem observada será bem mais extensa do que aquela vista pela pessoa que está no plano da rua".'
       },
       {
-        id: 2,
-        subject: "Língua Portuguesa",
-        text: "De acordo com o texto 'As posições do observador e a paisagem', analise as afirmativas abaixo e dê valores Verdadeiro (V) ou Falso (F):\n\n( ) \"No primeiro caso\", refere-se ao observador na rua.\n( ) \"Isso quer dizer\", refere-se à influência da posição do observador na visão da paisagem.\n( ) \"Portanto\", pode ser substituído por: mas, porém, contudo.\n( ) \"Por exemplo\", refere-se ao exemplo de posicionamento de observação.\n\nAssinale a alternativa que apresenta a sequência correta de cima para baixo.",
-        options: [
-          "V - V - F - F.",
-          "V - F - V - F.",
-          "F - F - V - V.",
-          "F - V - V - V.",
-          "F - V - F - V."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'De acordo com o texto "As posições do observador e a paisagem", analise as afirmativas abaixo e dê valores Verdadeiro (V) ou Falso (F):\n\n( ) "No primeiro caso", refere-se ao observador na rua.\n( ) "Isso quer dizer", refere-se à influência da posição do observador na visão da paisagem.\n( ) "Portanto", pode ser substituído por: mas, porém, contudo.\n( ) "Por exemplo", refere-se ao exemplo de posicionamento de observação.\n\nAssinale a alternativa que apresenta a sequência correta de cima para baixo.',
+        options: ['V - V - F - F.', 'V - F - V - F.', 'F - F - V - V.', 'F - V - V - V.', 'F - V - F - V.'],
         correct: 4,
-        explanation: "1ª (F): 'No primeiro caso' refere-se à pessoa no alto de um edifício. 2ª (V): retoma a primeira frase. 3ª (F): 'Portanto' indica conclusão, enquanto 'mas, porém, contudo' indicam oposição. 4ª (V): introduz o exemplo de alguém no alto de um edifício."
+        explanation: '1ª (F): refere-se à pessoa no alto. 2ª (V): retoma a primeira frase. 3ª (F): "Portanto" é conclusiva. 4ª (V): introduz o exemplo de posicionamento.'
       },
       {
-        id: 3,
-        subject: "Língua Portuguesa",
-        text: "No texto 'As posições do observador e a paisagem', o trecho \"a paisagem observada será bem mais extensa\" refere-se ao fato de que a paisagem observada será mais:",
-        options: [
-          "Intensa, viva.",
-          "Próxima, pormenorizada.",
-          "Longa, ampla.",
-          "Curta, menor.",
-          "Pormenorizada, menor."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'No texto "As posições do observador e a paisagem", o trecho "a paisagem observada será bem mais extensa" refere-se ao fato de que a paisagem observada será mais:',
+        options: ['Intensa, viva.', 'Próxima, pormenorizada.', 'Longa, ampla.', 'Curta, menor.', 'Pormenorizada, menor.'],
         correct: 2,
-        explanation: "No contexto, 'extensa' significa com maior alcance visual, ou seja, mais ampla e longa."
+        explanation: 'No contexto, "extensa" significa com maior alcance visual, ou seja, mais ampla e longa.'
       },
       {
-        id: 4,
-        subject: "Língua Portuguesa",
-        text: "No trecho \"a paisagem observada será bem mais extensa do que aquela vista pela pessoa que está no plano da rua\", assinale a alternativa que apresenta a relação de sentido entre as orações acima.",
-        options: [
-          "Comparação.",
-          "Condição.",
-          "Finalidade.",
-          "Causalidade.",
-          "Concessão."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'No trecho "a paisagem observada será bem mais extensa do que aquela vista pela pessoa que está no plano da rua", assinale a alternativa que apresenta a relação de sentido entre as orações acima.',
+        options: ['Comparação.', 'Condição.', 'Finalidade.', 'Causalidade.', 'Concessão.'],
         correct: 0,
-        explanation: "A estrutura 'mais [adjetivo] do que' estabelece relação comparativa entre a visão do alto e a visão da rua."
+        explanation: 'A estrutura "mais [adjetivo] do que" estabelece relação comparativa.'
       },
       {
-        id: 5,
-        subject: "Língua Portuguesa",
-        text: "Em \"Portanto, ao observar determinada paisagem, é importante considerar sua posição em relação a ela.\", assinale a alternativa a que se remete o pronome \"ela\".",
-        options: [
-          "A observadora.",
-          "A posição.",
-          "A paisagem.",
-          "A cidade.",
-          "A consideração."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Em "Portanto, ao observar determinada paisagem, é importante considerar sua posição em relação a ela.", assinale a alternativa a que se remete o pronome "ela".',
+        options: ['A observadora.', 'A posição.', 'A paisagem.', 'A cidade.', 'A consideração.'],
         correct: 2,
-        explanation: "O pronome pessoal 'ela' retoma o substantivo feminino 'determinada paisagem', mencionado anteriormente na oração."
+        explanation: 'O pronome pessoal "ela" retoma o substantivo feminino "determinada paisagem".'
       },
       {
-        id: 6,
-        subject: "Língua Portuguesa",
-        text: "Em relação ao uso ou não da crase, analise a frase abaixo:\n\n\"_____ terças-feiras, iremos _____ aula de judô que fica _____ poucos metros daqui.\"\n\nAssinale a alternativa que preencha correta e respectivamente as lacunas.",
-        options: [
-          "Às / a / à.",
-          "As / à / à.",
-          "Às / a / a.",
-          "As / a / a.",
-          "Às / à / a."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Em relação ao uso ou não da crase, analise a frase abaixo:\n\n"_____ terças-feiras, iremos _____ aula de judô que fica _____ poucos metros daqui."\n\nAssinale a alternativa que preencha correta e respectivamente as lacunas.',
+        options: ['Às / a / à.', 'As / à / à.', 'Às / a / a.', 'As / a / a.', 'Às / à / a.'],
         correct: 4,
-        explanation: "1ª lacuna: locução adverbial feminina de tempo no plural ('Às terças-feiras' -> leva crase). 2ª lacuna: quem vai, vai 'a' + artigo 'a' de 'aula' ('à aula'). 3ª lacuna: antes de pronome indefinido masculino plural ('poucos metros') não ocorre crase ('a')."
+        explanation: '1ª: locução adverbial feminina de tempo (Às). 2ª: quem vai, vai "a" + "a aula" (à). 3ª: antes de masculino plural "poucos metros" (a).'
       },
       {
-        id: 7,
-        subject: "Língua Portuguesa",
-        text: "Em relação à concordância, assinale a alternativa incorreta.",
-        options: [
-          "Hoje, havia menos cadeiras na sala.",
-          "É proibida a entrada.",
-          "Nesta manhã, ela estava meia sonolenta.",
-          "A planilha anexa contém o relatório de ontem.",
-          "É permitida a venda de mercadorias."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Em relação à concordância, assinale a alternativa incorreta.',
+        options: ['Hoje, havia menos cadeiras na sala.', 'É proibida a entrada.', 'Nesta manhã, ela estava meia sonolenta.', 'A planilha anexa contém o relatório de ontem.', 'É permitida a venda de mercadorias.'],
         correct: 2,
-        explanation: "A palavra 'meio', quando tem valor de advérbio (equivalente a 'um pouco'), é invariável: o correto é 'ela estava meio sonolenta'."
+        explanation: 'Quando equivale a "um pouco", "meio" é advérbio invariável: o correto é "meio sonolenta".'
       },
       {
-        id: 8,
-        subject: "Língua Portuguesa",
-        text: "Leia o diálogo da tirinha:\n\nRapaz: \"ABRAÇE-ME! BEIJE-ME! NUNCA DEIXE-ME!\"\nMoça: \"TUDO BEM, MAS ANTES DÁ PRA ACERTAR O PRONOME?\"\n\nEm relação à leitura da tirinha, a moça diz que ele não acertou:",
-        options: [
-          "Todos os pronomes.",
-          "Abrace-me.",
-          "Beije-me.",
-          "Nenhum dos pronomes.",
-          "Nunca deixe-me."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Leia o diálogo da tirinha:\n\nRapaz: "ABRAÇE-ME! BEIJE-ME! NUNCA DEIXE-ME!"\nMoça: "TUDO BEM, MAS ANTES DÁ PRA ACERTAR O PRONOME?"\n\nEm relação à leitura da tirinha, a moça diz que ele não acertou:',
+        options: ['Todos os pronomes.', 'Abrace-me.', 'Beije-me.', 'Nenhum dos pronomes.', 'Nunca deixe-me.'],
         correct: 4,
-        explanation: "O advérbio de negação 'nunca' é palavra atrativa e exige próclise: o correto é 'Nunca me deixe'."
+        explanation: 'O advérbio de negação "nunca" exige próclise: "Nunca me deixe".'
       },
       {
-        id: 9,
-        subject: "Língua Portuguesa",
-        text: "Em \"Tudo bem, mas antes dá pra acertar o pronome?\", a conjunção \"mas\" pode ser substituída por:",
-        options: [
-          "contudo; porém.",
-          "entretanto; pois.",
-          "todavia; portanto.",
-          "por conseguinte; assim.",
-          "porquanto; que."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Em "Tudo bem, mas antes dá pra acertar o pronome?", a conjunção "mas" pode ser substituída por:',
+        options: ['contudo; porém.', 'entretanto; pois.', 'todavia; portanto.', 'por conseguinte; assim.', 'porquanto; que.'],
         correct: 0,
-        explanation: "'Mas' é conjunção coordenativa adversativa, equivalente a 'porém', 'contudo', 'todavia' ou 'entretanto'."
+        explanation: '"Mas" é conjunção adversativa, equivalente a "porém", "contudo", "todavia", "entretanto".'
       },
       {
-        id: 10,
-        subject: "Língua Portuguesa",
-        text: "\"...dá pra acertar o pronome?\" O uso da palavra sublinhada ('pra') trata-se de:",
-        options: [
-          "linguagem escrita formal, usada em tirinhas.",
-          "linguagem que pode ser usada em informativos científicos.",
-          "linguagem infantil e não coloquial.",
-          "linguagem escrita coloquial, informal.",
-          "linguagem familiar, formal."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: '"...dá pra acertar o pronome?" O uso da palavra "pra" trata-se de:',
+        options: ['linguagem escrita formal, usada em tirinhas.', 'linguagem que pode ser usada em informativos científicos.', 'linguagem infantil e não coloquial.', 'linguagem escrita coloquial, informal.', 'linguagem familiar, formal.'],
         correct: 3,
-        explanation: "A redução 'pra' (de 'para') reproduz a oralidade cotidiana, caracterizando linguagem escrita coloquial/informal."
+        explanation: 'A redução "pra" (de "para") reproduz a oralidade cotidiana, caracterizando linguagem coloquial/informal.'
       },
       {
-        id: 11,
-        subject: "Língua Portuguesa",
-        text: "Assinale a alternativa correta, em que o termo \"vencedor\" é um substantivo.",
-        options: [
-          "Ela ganhou o prêmio vencedor.",
-          "O vencedor foi o que ganhou também a última corrida.",
-          "O prêmio será do trabalho vencedor.",
-          "O melhor será o participante vencedor da disputa.",
-          "O aluno vencedor será aquele que acertar o resultado do problema."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Assinale a alternativa correta, em que o termo "vencedor" é um substantivo.',
+        options: ['Ela ganhou o prêmio vencedor.', 'O vencedor foi o que ganhou também a última corrida.', 'O prêmio será do trabalho vencedor.', 'O melhor será o participante vencedor da disputa.', 'O aluno vencedor será aquele que acertar o resultado do problema.'],
         correct: 1,
-        explanation: "Em 'O vencedor', o termo vem precedido pelo artigo definido 'O' e é núcleo do sujeito, exercendo função de substantivo."
+        explanation: 'Em "O vencedor", a palavra vem precedida pelo artigo "O" e atua como núcleo do sujeito (substantivo).'
       },
       {
-        id: 12,
-        subject: "Língua Portuguesa",
-        text: "Analise as afirmativas abaixo em relação à regência verbal:\n\nI. Visamos ao sucesso, sempre!\nII. Chegamos para o local indicado no mapa.\nIII. Os treinadores físicos e médicos assistiram o jogador contundido.\n\nEstão corretas as afirmativas:",
-        options: [
-          "I apenas.",
-          "I, II e III.",
-          "I e II apenas.",
-          "II e III apenas.",
-          "I e III apenas."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Analise as afirmativas abaixo em relação à regência verbal:\n\nI. Visamos ao sucesso, sempre!\nII. Chegamos para o local indicado no mapa.\nIII. Os treinadores físicos e médicos assistiram o jogador contundido.\n\nEstão corretas as afirmativas:',
+        options: ['I apenas.', 'I, II e III.', 'I e II apenas.', 'II e III apenas.', 'I e III apenas.'],
         correct: 4,
-        explanation: "I correta ('visar' = almejar exige preposição 'a'). II incorreta ('chegar' exige preposição 'a': 'chegamos ao local'). III correta ('assistir' = prestar socorro é transitivo direto)."
+        explanation: 'I correta (visar = almejar rege "a"). II incorreta (chegar ao local). III correta (assistir = socorrer é VTD).'
       },
       {
-        id: 13,
-        subject: "Língua Portuguesa",
-        text: "Analise as frases abaixo:\n\n\"Depois do exame, vocês estarão aptos _____ dirigir.\"\n\"Aquele era um problema fácil _____ se resolver.\"\n\nAssinale a alternativa que preencha correta e respectivamente as lacunas.",
-        options: [
-          "para, em.",
-          "de, a.",
-          "a, de.",
-          "como, a fim de.",
-          "por, que."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Analise as frases abaixo:\n\n"Depois do exame, vocês estarão aptos _____ dirigir."\n"Aquele era um problema fácil _____ se resolver."\n\nAssinale a alternativa que preencha correta e respectivamente as lacunas.',
+        options: ['para, em.', 'de, a.', 'a, de.', 'como, a fim de.', 'por, que.'],
         correct: 2,
-        explanation: "Na regência nominal, quem está apto está apto 'a' (ou 'para') algo; e 'fácil' rege a preposição 'de' ('fácil de se resolver')."
+        explanation: 'Quem está apto, está apto "a" dirigir; e "fácil" rege a preposição "de" (fácil de se resolver).'
       },
       {
-        id: 14,
-        subject: "Língua Portuguesa",
-        text: "Leia o texto abaixo:\n\n\"Cusco\nCusco, que na linguagem quéchua (língua indígena local) significa 'umbigo do mundo', é uma pequena cidade do Peru situada no vale sagrado dos Incas, no alto da cordilheira dos Andes. O local, que atrai turistas de todas as partes, está localizado em uma região de clima seco e frio o que ajuda a preservar construções dos antigos povos incas que se misturam com prédios de estilo colonial. As ruínas de Cusco — cidade que foi nomeada pela Unesco em 1983 Patrimônio Cultural da Humanidade —, são o que mais chamam a atenção de turistas. Vários templos, palácios e fortalezas centenárias estão espalhadas pela cidade (...). Os incas acreditavam que quanto mais perto do céu e do sol, mais feliz o povo seria, por isso, as casas e os vilarejos da cidade são perto das montanhas.\"\n\nAssinale a alternativa incorreta sobre o texto.",
-        options: [
-          "Cusco foi nomeada Patrimônio Cultural da Humanidade.",
-          "A pequena cidade do Peru fica situada em região de clima frio.",
-          "Para os incas, quanto maior a altura, mais a felicidade é proporcionada.",
-          "As construções são preservadas pelos antigos incas.",
-          "O 'umbigo do mundo' fica no alto das Cordilheiras dos Andes."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Leia o texto "Cusco":\n\n"Cusco (...) está localizado em uma região de clima seco e frio o que ajuda a preservar construções dos antigos povos incas que se misturam com prédios de estilo colonial. As ruínas de Cusco — cidade que foi nomeada pela Unesco em 1983 Patrimônio Cultural da Humanidade — são o que mais chamam a atenção de turistas. (...)"\n\nAssinale a alternativa incorreta sobre o texto.',
+        options: ['Cusco foi nomeada Patrimônio Cultural da Humanidade.', 'A pequena cidade do Peru fica situada em região de clima frio.', 'Para os incas, quanto maior a altura, mais a felicidade é proporcionada.', 'As construções são preservadas pelos antigos incas.', 'O "umbigo do mundo" fica no alto das Cordilheiras dos Andes.'],
         correct: 3,
-        explanation: "Segundo o texto, o que ajuda a preservar as construções dos antigos incas é o 'clima seco e frio' da região, e não os antigos incas."
+        explanation: 'O texto afirma que quem ajuda a preservar as construções é o "clima seco e frio", não os antigos incas atualmente.'
       },
       {
-        id: 15,
-        subject: "Língua Portuguesa",
-        text: "Em relação à ortografia das palavras sublinhadas, assinale a alternativa incorreta.",
-        options: [
-          "A auto-estima do garoto ficou ainda mais abalada.",
-          "Ficou faltando muita infraestrutura nas construções mais novas.",
-          "Os micro-ônibus são mais ágeis nas ruas da cidade.",
-          "Todos ficaram temendo um contra-ataque.",
-          "O ex-prefeito prestou declarações à polícia."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'pt',
+        subjectLabel: 'Língua Portuguesa',
+        text: 'Em relação à ortografia das palavras, assinale a alternativa incorreta.',
+        options: ['A auto-estima do garoto ficou ainda mais abalada.', 'Ficou faltando muita infraestrutura nas construções mais novas.', 'Os micro-ônibus são mais ágeis nas ruas da cidade.', 'Todos ficaram temendo um contra-ataque.', 'O ex-prefeito prestou declarações à polícia.'],
         correct: 0,
-        explanation: "Pelo Novo Acordo Ortográfico, prefixo terminado em vogal diferente da vogal inicial do segundo elemento escreve-se junto, sem hífen: 'autoestima'."
+        explanation: 'Pelo Novo Acordo Ortográfico, vogais diferentes não usam hífen: o correto é "autoestima".'
       },
 
-      // --- MATEMÁTICA (16 a 30) ---
+      // === MATEMÁTICA (15 QUESTÕES) ===
       {
-        id: 16,
-        subject: "Matemática",
-        text: "Dada a equação linear $3x - 2 = 5 - 2x$, assinale a alternativa que apresenta o único valor da incógnita $x$ que satisfaça a igualdade.",
-        options: [
-          "$7/5$",
-          "$3/2$",
-          "$2/5$",
-          "$5/7$",
-          "$2/3$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Dada a equação linear 3x - 2 = 5 - 2x, assinale a alternativa que apresenta o único valor da incógnita x que satisfaça a igualdade.',
+        options: ['7/5', '3/2', '2/5', '5/7', '2/3'],
         correct: 0,
-        explanation: "Isolando $x$: $3x + 2x = 5 + 2 \\implies 5x = 7 \\implies x = 7/5$."
+        explanation: '3x + 2x = 5 + 2 → 5x = 7 → x = 7/5.'
       },
       {
-        id: 17,
-        subject: "Matemática",
-        text: "Uma equação de $2^{\\circ}$ grau pode ser representada graficamente por uma parábola, que é uma curva simétrica que tem um ponto máximo, ou mínimo, chamado vértice. Portanto, a coordenada $x$ do vértice da parábola da equação $y = -(x + 5)(x + 1)$ será:",
-        options: [
-          "$-3$",
-          "$-1$",
-          "$0$",
-          "$1$",
-          "$3$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Uma equação de 2º grau pode ser representada por uma parábola com um vértice. A coordenada x do vértice da parábola y = -(x + 5)(x + 1) será:',
+        options: ['-3', '-1', '0', '1', '3'],
         correct: 0,
-        explanation: "As raízes são $x_1 = -5$ e $x_2 = -1$. A coordenada $x$ do vértice é a média aritmética das raízes: $x_v = \\frac{-5 + (-1)}{2} = -3$."
+        explanation: 'As raízes são -5 e -1. O x do vértice é o ponto médio: (-5 + (-1)) / 2 = -3.'
       },
       {
-        id: 18,
-        subject: "Matemática",
-        text: "Leia a seguinte frase que aborda o conceito matemático de porcentagem:\n\n\"Para restaurar o preço original de um produto após um desconto de $20\\%$, é preciso aplicar um aumento de _______ sobre o preço com desconto.\"\n\nAssinale a alternativa que preencha corretamente a lacuna.",
-        options: [
-          "$20\\%$",
-          "$21\\%$",
-          "$23\\%$",
-          "$25\\%$",
-          "$27\\%$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: '"Para restaurar o preço original de um produto após um desconto de 20%, é preciso aplicar um aumento de _______ sobre o preço com desconto."\n\nAssinale a alternativa que preenche corretamente a lacuna.',
+        options: ['20%', '21%', '23%', '25%', '27%'],
         correct: 3,
-        explanation: "Se o produto custava $\\text{R\\$ } 100$, com desconto de $20\\%$ passa a $\\text{R\\$ } 80$. Para voltar a $\\text{R\\$ } 100$, sobe $\\text{R\\$ } 20$ sobre $\\text{R\\$ } 80$: $\\frac{20}{80} = 0,25 = 25\\%$."
+        explanation: 'De 100 cai para 80. Para subir 20 sobre 80: 20/80 = 0,25 = 25%.'
       },
       {
-        id: 19,
-        subject: "Matemática",
-        text: "Assinale a alternativa que identifica corretamente o valor da razão de uma PG (Progressão Geométrica) em que o primeiro termo é $3$ e o quinto termo é $243$.",
-        options: [
-          "$2,0$",
-          "$2,5$",
-          "$3,0$",
-          "$3,5$",
-          "$4,0$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Assinale a alternativa que identifica corretamente o valor da razão de uma PG em que o primeiro termo é 3 e o quinto termo é 243.',
+        options: ['2,0', '2,5', '3,0', '3,5', '4,0'],
         correct: 2,
-        explanation: "Pelo termo geral da PG: $a_5 = a_1 \\cdot q^4 \\implies 243 = 3 \\cdot q^4 \\implies q^4 = 81 \\implies q = 3,0$."
+        explanation: 'a5 = a1 * q^4 → 243 = 3 * q^4 → q^4 = 81 → q = 3.'
       },
       {
-        id: 20,
-        subject: "Matemática",
-        text: "Dada a sequência numérica: $4, 9, x, 25, 36$, o valor de $x$ será devidamente determinado por meio de uma análise cuidadosa dos termos anteriores e da aplicação de um padrão ou relação específica existente entre eles. Portanto, o valor de $x$ será:",
-        options: [
-          "$13$",
-          "$17$",
-          "$14$",
-          "$18$",
-          "$16$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Dada a sequência numérica: 4, 9, x, 25, 36. O valor de x será:',
+        options: ['13', '17', '14', '18', '16'],
         correct: 4,
-        explanation: "Sequência dos quadrados perfeitos consecutivos: $2^2 = 4$, $3^2 = 9$, $4^2 = 16$, $5^2 = 25$, $6^2 = 36$."
+        explanation: 'São quadrados perfeitos: 2²=4, 3²=9, 4²=16, 5²=25, 6²=36.'
       },
       {
-        id: 21,
-        subject: "Matemática",
-        text: "Em uma turma de $30$ alunos, $18$ preferem matemática, $12$ preferem português e $6$ não gostam de nenhuma das duas disciplinas. A quantidade de alunos que gostam tanto de matemática como de português é de:",
-        options: [
-          "$4$ estudantes",
-          "$6$ estudantes",
-          "$7$ estudantes",
-          "$8$ estudantes",
-          "$10$ estudantes"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Em uma turma de 30 alunos, 18 preferem matemática, 12 preferem português e 6 não gostam de nenhuma das duas disciplinas. A quantidade de alunos que gostam tanto de matemática como de português é de:',
+        options: ['4 estudantes', '6 estudantes', '7 estudantes', '8 estudantes', '10 estudantes'],
         correct: 1,
-        explanation: "Dos $30$ alunos, $30 - 6 = 24$ gostam de pelo menos uma matéria. Como $18 + 12 = 30$, a intersecção é $30 - 24 = 6$ estudantes."
+        explanation: '30 - 6 = 24 gostam de pelo menos uma. 18 + 12 = 30. Intersecção = 30 - 24 = 6.'
       },
       {
-        id: 22,
-        subject: "Matemática",
-        text: "Considere a seguinte sequência de números: $1, 3, 5, 7, \\dots$ Com base nesse padrão, pode-se afirmar que o próximo número que deve aparecer na sequência será:",
-        options: [
-          "$-2$",
-          "$9$",
-          "$8$",
-          "$-9$",
-          "$-11$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Considere a sequência: 1, 3, 5, 7, ... O próximo número será:',
+        options: ['-2', '9', '8', '-9', '-11'],
         correct: 1,
-        explanation: "Sequência dos números ímpares positivos (PA de razão $+2$): $7 + 2 = 9$."
+        explanation: 'Sequência dos números ímpares positivos (PA de razão +2): 7 + 2 = 9.'
       },
       {
-        id: 23,
-        subject: "Matemática",
-        text: "Dadas as quatro razões abaixo, assinale a alternativa que corresponda, respectivamente, a essas mesmas razões em ordem crescente:\n\n(A) $3/4$   (B) $1/2$   (C) $2/3$   (D) $1/4$",
-        options: [
-          "D - C - B - A",
-          "A - B - C - D",
-          "C - A - D - B",
-          "B - D - A - C",
-          "D - B - C - A"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Dadas as quatro razões: (A) 3/4, (B) 1/2, (C) 2/3, (D) 1/4. Assinale a ordem crescente:',
+        options: ['D - C - B - A', 'A - B - C - D', 'C - A - D - B', 'B - D - A - C', 'D - B - C - A'],
         correct: 4,
-        explanation: "(D) $1/4 = 0,25$; (B) $1/2 = 0,50$; (C) $2/3 \\approx 0,67$; (A) $3/4 = 0,75$. Ordem crescente: D - B - C - A."
+        explanation: 'D=0,25 < B=0,50 < C≈0,67 < A=0,75.'
       },
       {
-        id: 24,
-        subject: "Matemática",
-        text: "Assinale a alternativa que corresponda ao condicional das proposições \"Está chovendo\" e \"Estou com o guarda-chuva\".",
-        options: [
-          "Se está chovendo, então estou com o guarda-chuva",
-          "Estou com o guarda-chuva se e somente se está chovendo",
-          "Estou com o guarda-chuva e está chovendo",
-          "Se estou com o guarda-chuva, então está chovendo",
-          "Estou com o guarda-chuva ou está chovendo"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Assinale a alternativa que corresponde ao condicional das proposições "Está chovendo" e "Estou com o guarda-chuva".',
+        options: ['Se está chovendo, então estou com o guarda-chuva', 'Estou com o guarda-chuva se e somente se está chovendo', 'Estou com o guarda-chuva e está chovendo', 'Se estou com o guarda-chuva, então está chovendo', 'Estou com o guarda-chuva ou está chovendo'],
         correct: 0,
-        explanation: "O conectivo condicional ($p \\rightarrow q$) é representado por 'Se [antecedente], então [consequente]'."
+        explanation: 'O conectivo condicional (p → q) lê-se "Se p, então q".'
       },
       {
-        id: 25,
-        subject: "Matemática",
-        text: "Considerando que o valor de PI ($\\pi$) é aproximadamente $3,14$ (três vírgula quatorze), teremos então o perímetro de um círculo com raio de $5\\text{ cm}$ igual a:",
-        options: [
-          "$15,7\\text{ cm}$",
-          "$10,0\\text{ cm}$",
-          "$47,1\\text{ cm}$",
-          "$62,8\\text{ cm}$",
-          "$31,4\\text{ cm}$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Considerando PI (π) = 3,14, o perímetro de um círculo com raio de 5 cm é igual a:',
+        options: ['15,7 cm', '10,0 cm', '47,1 cm', '62,8 cm', '31,4 cm'],
         correct: 4,
-        explanation: "Comprimento da circunferência: $C = 2 \\cdot \\pi \\cdot r = 2 \\cdot 3,14 \\cdot 5 = 31,4\\text{ cm}$."
+        explanation: 'C = 2 * π * r = 2 * 3,14 * 5 = 31,4 cm.'
       },
       {
-        id: 26,
-        subject: "Matemática",
-        text: "Um time de basquete tem $5$ jogadores em quadra. Assinale a alternativa que apresenta de quantas maneiras diferentes esses jogadores podem receber a bola, se cada jogador receber a bola exatamente uma única vez.",
-        options: [
-          "$4$",
-          "$25$",
-          "$60$",
-          "$120$",
-          "$240$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Um time de basquete tem 5 jogadores em quadra. De quantas maneiras diferentes esses jogadores podem receber a bola, se cada um receber exatamente uma única vez?',
+        options: ['4', '25', '60', '120', '240'],
         correct: 3,
-        explanation: "Permutação simples de $5$ elementos: $P_5 = 5! = 5 \\times 4 \\times 3 \\times 2 \\times 1 = 120$."
+        explanation: 'Permutação simples: 5! = 5 × 4 × 3 × 2 × 1 = 120.'
       },
       {
-        id: 27,
-        subject: "Matemática",
-        text: "Assinale a alternativa que corresponda ao maior número. Leve em consideração que esse número é o triplo do outro e que a soma de ambos é igual a $16$ (dezesseis).",
-        options: [
-          "$4$",
-          "$16$",
-          "$12$",
-          "$8$",
-          "$10$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Qual é o maior número, sabendo que ele é o triplo do outro e que a soma de ambos é 16?',
+        options: ['4', '16', '12', '8', '10'],
         correct: 2,
-        explanation: "$x + 3x = 16 \\implies 4x = 16 \\implies x = 4$. O maior número é $3 \\times 4 = 12$."
+        explanation: 'x + 3x = 16 → 4x = 16 → x = 4. O maior é 3 × 4 = 12.'
       },
       {
-        id: 28,
-        subject: "Matemática",
-        text: "Assinale a alternativa que identifica corretamente a intersecção entre esses três conjuntos: $A = \\{1, 2, 5, 6, 7\\}$, $B = \\{2, 3, 4, 5, 6, 7\\}$ e $C = \\{0, 1, 2, 3, 4, 5\\}$.",
-        options: [
-          "$\\{2, 3, 5\\}$",
-          "$\\{2, 5\\}$",
-          "$\\{6, 7\\}$",
-          "$\\{1, 2, 5\\}$",
-          "$\\{1, 2, 3, 4, 5\\}$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Qual a intersecção entre A = {1, 2, 5, 6, 7}, B = {2, 3, 4, 5, 6, 7} e C = {0, 1, 2, 3, 4, 5}?',
+        options: ['{2, 3, 5}', '{2, 5}', '{6, 7}', '{1, 2, 5}', '{1, 2, 3, 4, 5}'],
         correct: 1,
-        explanation: "Os únicos elementos comuns aos três conjuntos simultaneamente são $2$ e $5$."
+        explanation: 'Os únicos elementos presentes em A, B e C ao mesmo tempo são 2 e 5.'
       },
       {
-        id: 29,
-        subject: "Matemática",
-        text: "Considere a função $f(x) = x + 1$, que relaciona cada valor de $x$ com um valor de $y$. Essa função pode ser representada graficamente em um plano cartesiano. Dentre as alternativas abaixo, assinale a única que descreva corretamente o gráfico dessa função:",
-        options: [
-          "Uma reta vertical que passa pelo ponto $(1, 0)$",
-          "Uma reta crescente que passa pelo ponto $(0, 1)$",
-          "Uma reta horizontal que passa pelo ponto $(0, 1)$",
-          "Uma reta decrescente que passa pelo ponto $(1, 0)$",
-          "Uma reta crescente que passa pelo ponto $(1, 0)$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Considere a função f(x) = x + 1. Qual alternativa descreve corretamente seu gráfico?',
+        options: ['Uma reta vertical que passa pelo ponto (1, 0)', 'Uma reta crescente que passa pelo ponto (0, 1)', 'Uma reta horizontal que passa pelo ponto (0, 1)', 'Uma reta decrescente que passa pelo ponto (1, 0)', 'Uma reta crescente que passa pelo ponto (1, 0)'],
         correct: 1,
-        explanation: "Coeficiente angular $a = 1 > 0$ (reta crescente); quando $x = 0$, $y = 1$, passando pelo ponto $(0, 1)$."
+        explanation: 'Coeficiente angular a = 1 > 0 (crescente); para x = 0, y = 1 → (0, 1).'
       },
       {
-        id: 30,
-        subject: "Matemática",
-        text: "Leia a frase abaixo referente a razões e proporções:\n\n\"Se a razão entre dois números é $2:3$ e a soma deles é $25$, então esses números serão: _______.\"\n\nAssinale a alternativa que preencha corretamente a lacuna.",
-        options: [
-          "$08$ e $17$",
-          "$09$ e $16$",
-          "$10$ e $15$",
-          "$11$ e $14$",
-          "$12$ e $13$"
-        ],
+        contest: 'IBGE 2027',
+        subject: 'mat',
+        subjectLabel: 'Matemática',
+        text: 'Se a razão entre dois números é 2:3 e a soma deles é 25, então esses números serão:',
+        options: ['08 e 17', '09 e 16', '10 e 15', '11 e 14', '12 e 13'],
         correct: 2,
-        explanation: "$2k + 3k = 25 \\implies 5k = 25 \\implies k = 5$. Os números são $2 \\cdot 5 = 10$ e $3 \\cdot 5 = 15$."
+        explanation: '2k + 3k = 25 → 5k = 25 → k = 5. Logo: 10 e 15.'
       },
 
-      // --- CONHECIMENTOS TÉCNICOS (31 a 60) ---
+      // === CONHECIMENTOS TÉCNICOS (30 QUESTÕES) ===
       {
-        id: 31,
-        subject: "Conhecimentos Técnicos",
-        text: "De acordo com a apostila 'Conhecimentos básicos para o 12º Censo Agropecuário, Florestal e Aquícola', o Instituto Brasileiro de Geografia e Estatística (IBGE) iniciou suas atividades em 1936 e conta com uma rede nacional de pesquisa e disseminação vinculada à Presidência do Instituto, composta por:",
-        options: [
-          "26 Superintendências Estaduais e 5.569 Agências municipais.",
-          "27 Superintendências Estaduais (26 nas capitais e 1 no Distrito Federal) e 566 Agências municipais.",
-          "5 Diretorias Regionais e 1.045 Postos Censitários permanentes.",
-          "27 Gerências Regionais e 36.000 Agências municipais.",
-          "26 Superintendências Estaduais e 645 Agências distritais."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'De acordo com a apostila do 12º Censo Agropecuário, a rede nacional permanente de pesquisa e disseminação do IBGE é composta por:',
+        options: ['26 Superintendências Estaduais e 5.569 Agências municipais.', '27 Superintendências Estaduais (26 nas capitais e 1 no DF) e 566 Agências municipais.', '5 Diretorias Regionais e 1.045 Postos Censitários permanentes.', '27 Gerências Regionais e 36.000 Agências municipais.', '26 Superintendências Estaduais e 645 Agências distritais.'],
         correct: 1,
-        explanation: "Conforme a página 5 da apostila, a rede permanente do IBGE é formada por 27 Superintendências Estaduais (26 nas capitais e 1 no DF) e 566 Agências municipais."
+        explanation: 'Rede permanente: 27 Superintendências Estaduais (SES) e 566 Agências municipais.'
       },
       {
-        id: 32,
-        subject: "Conhecimentos Técnicos",
-        text: "No âmbito do 12º Censo Agropecuário, Florestal e Aquícola, o conceito de atividade 'Aquícola' refere-se especificamente:",
-        options: [
-          "ao cultivo, manejo ou exploração de florestas e matas, nativas ou plantadas.",
-          "à extração de água subterrânea e ao manejo de bacias hidrográficas para irrigação.",
-          "à criação e à multiplicação de plantas e animais cujo ciclo de vida em condições naturais se dá total ou parcialmente em meio aquático.",
-          "exclusivamente à pesca artesanal marítima realizada por comunidades caiçaras.",
-          "ao cultivo hidropônico de hortaliças e legumes em estufas fechadas."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'No âmbito do 12º Censo Agropecuário, Florestal e Aquícola, o conceito de atividade "Aquícola" refere-se especificamente:',
+        options: ['ao cultivo, manejo ou exploração de florestas e matas.', 'à extração de água subterrânea para irrigação.', 'à criação e à multiplicação de plantas e animais cujo ciclo de vida natural se dá total ou parcialmente em meio aquático.', 'exclusivamente à pesca artesanal marítima.', 'ao cultivo hidropônico em estufas fechadas.'],
         correct: 2,
-        explanation: "Segundo a página 7 da apostila, 'Aquícola' refere-se à criação e multiplicação de plantas e animais cujo ciclo de vida em condições naturais ocorre total ou parcialmente em meio aquático."
+        explanation: 'Aquícola refere-se a organismos cujo ciclo de vida ocorre total ou parcialmente em meio aquático.'
       },
       {
-        id: 33,
-        subject: "Conhecimentos Técnicos",
-        text: "Sobre o histórico e o cronograma do 12º Censo Agropecuário, Florestal e Aquícola apresentados na apostila do IBGE, a coleta de dados em campo será realizada no ano de:",
-        options: [
-          "2026, tendo como referência os dados do ano de 2025.",
-          "2027, tendo como data de referência 31/12/2026 e período de referência de 01/01/2026 a 31/12/2026.",
-          "2027, tendo como data de referência 31/01/2027 e período de referência o ano civil de 2027.",
-          "2026, com periodicidade quinquenal ininterrupta desde 1940.",
-          "2027, abrangendo exclusivamente estabelecimentos com área superior a 1 hectare."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'A coleta de dados em campo do 12º Censo Agropecuário, Florestal e Aquícola será realizada no ano de:',
+        options: ['2026, tendo como referência os dados do ano de 2025.', '2027, tendo como data de referência 31/12/2026 e período de referência de 01/01/2026 a 31/12/2026.', '2027, tendo como data de referência 31/01/2027 e período de referência o ano civil de 2027.', '2026, com periodicidade quinquenal ininterrupta desde 1940.', '2027, abrangendo exclusivamente estabelecimentos com área superior a 1 hectare.'],
         correct: 1,
-        explanation: "Conforme as páginas 9 e 51 da apostila, a coleta ocorrerá em 2027, com data de referência em 31/12/2026 e período de referência de 01/01/2026 a 31/12/2026."
+        explanation: 'Coleta em 2027; data de referência: 31/12/2026; período: 01/01/2026 a 31/12/2026.'
       },
       {
-        id: 34,
-        subject: "Conhecimentos Técnicos",
-        text: "Na estrutura organizacional censitária temporária do 12º Censo Agropecuário, o monitoramento da qualidade dos dados coletados em nível nacional é realizado pelo Centro Nacional de Qualidade (CNQ), que é vinculado à Sede e composto pelos seguintes servidores temporários:",
-        options: [
-          "Assistentes Operacionais Regionais e Agentes Censitários Regionais.",
-          "Analistas Censitários Estaduais e Agentes Censitários Supervisores.",
-          "Analistas Censitários Nacionais e Agentes Censitários de Qualidade.",
-          "Coordenadores de Estatísticas Agropecuárias e Agentes Censitários Administrativos.",
-          "Analistas Censitários Nacionais e Agentes Censitários de Informática."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'O Centro Nacional de Qualidade (CNQ), vinculado à Sede, é composto pelos seguintes servidores temporários:',
+        options: ['Assistentes Operacionais Regionais e Agentes Censitários Regionais.', 'Analistas Censitários Estaduais e Agentes Censitários Supervisores.', 'Analistas Censitários Nacionais e Agentes Censitários de Qualidade.', 'Coordenadores de Estatísticas Agropecuárias e Agentes Censitários Administrativos.', 'Analistas Censitários Nacionais e Agentes Censitários de Informática.'],
         correct: 2,
-        explanation: "Conforme a página 12 da apostila, o CNQ é vinculado à Sede e composto por Analistas Censitários Nacionais e Agentes Censitários de Qualidade."
+        explanation: 'O CNQ é composto por Analistas Censitários Nacionais e Agentes Censitários de Qualidade.'
       },
       {
-        id: 35,
-        subject: "Conhecimentos Técnicos",
-        text: "Nos Postos Censitários criados temporariamente pelo IBGE para servir de base operacional à coleta, o profissional temporário responsável por gerir o posto censitário e garantir que as instruções operacionais, técnicas e administrativas sejam observadas denomina-se:",
-        options: [
-          "Agente Censitário Regional (ACR).",
-          "Agente Censitário Supervisor (ACS).",
-          "Assistente Operacional Regional (AOR).",
-          "Agente Censitário Administrativo (ACA).",
-          "Analista Censitário Estadual."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'O profissional temporário responsável por gerir o Posto Censitário denomina-se:',
+        options: ['Agente Censitário Regional (ACR).', 'Agente Censitário Supervisor (ACS).', 'Assistente Operacional Regional (AOR).', 'Agente Censitário Administrativo (ACA).', 'Analista Censitário Estadual.'],
         correct: 2,
-        explanation: "De acordo com as páginas 15 e 16 da apostila, o Assistente Operacional Regional (AOR) gere o posto censitário e coordena os Agentes Censitários Regionais (ACR)."
+        explanation: 'O Assistente Operacional Regional (AOR) é o responsável por gerir o Posto Censitário.'
       },
       {
-        id: 36,
-        subject: "Conhecimentos Técnicos",
-        text: "Durante a operação de coleta em campo, o Recenseador atua sob supervisão direta e deve reportar-se sempre que encontrar alguma dificuldade ou dúvida operacional ao:",
-        options: [
-          "Agente Censitário de Informática (ACI).",
-          "Agente Censitário Supervisor (ACS).",
-          "Analista Censitário Nacional.",
-          "Agente Censitário Administrativo (ACA).",
-          "Chefe da Superintendência Estadual (SES)."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Durante a operação de coleta em campo, o Recenseador deve reportar-se diretamente, em caso de dúvidas ou dificuldades, ao:',
+        options: ['Agente Censitário de Informática (ACI).', 'Agente Censitário Supervisor (ACS).', 'Analista Censitário Nacional.', 'Agente Censitário Administrativo (ACA).', 'Chefe da Superintendência Estadual (SES).'],
         correct: 1,
-        explanation: "Conforme a página 18 da apostila, é ao Agente Censitário Supervisor (ACS) que o Recenseador deve reportar-se sempre que tiver dúvidas ou dificuldades."
+        explanation: 'O Agente Censitário Supervisor (ACS) é o elo direto de orientação ao Recenseador.'
       },
       {
-        id: 37,
-        subject: "Conhecimentos Técnicos",
-        text: "Entre os instrumentos de trabalho disponibilizados ao Recenseador, aquele que fica fixado no posto de coleta, traz a visão geral de todos os setores censitários do município e suas vias de acesso, e deve ser consultado para planejar a chegada ao setor denomina-se:",
-        options: [
-          "Descritivo do Setor.",
-          "Mapa Municipal Estatístico (MME).",
-          "Lista Prévia de Endereços.",
-          "Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE).",
-          "Sistema de Indicadores de Desempenho (SIGC)."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'O instrumento de trabalho fixado no posto de coleta que traz a visão geral de todos os setores censitários do município denomina-se:',
+        options: ['Descritivo do Setor.', 'Mapa Municipal Estatístico (MME).', 'Lista Prévia de Endereços.', 'Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE).', 'Sistema de Indicadores de Desempenho (SIGC).'],
         correct: 1,
-        explanation: "Conforme a página 20 da apostila, o Mapa Municipal Estatístico (MME) fica fixado no posto de coleta e apresenta a visão geral de todos os setores e vias de acesso do município."
+        explanation: 'O Mapa Municipal Estatístico (MME) traz a visão geral dos setores e vias de acesso do município.'
       },
       {
-        id: 38,
-        subject: "Conhecimentos Técnicos",
-        text: "No Dispositivo Móvel de Coleta (DMC), o Recenseador tem acesso à 'Lista de Endereços' (também chamada de lista prévia). Durante o trabalho de campo no setor censitário, ao atualizar essa lista, o Recenseador deve:",
-        options: [
-          "visitar exclusivamente os endereços que já constam na lista prévia, ignorando novas unidades encontradas.",
-          "excluir apenas os endereços em que o produtor recusar-se a responder ao questionário.",
-          "confirmar os endereços presentes em campo, incluir novos endereços encontrados e excluir os que não forem encontrados.",
-          "alterar os limites do perímetro do setor caso encontre estabelecimentos fora da linha demarcada.",
-          "manter todos os endereços antigos na lista mesmo quando as edificações tiverem sido demolidas."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Durante o trabalho de campo, ao atualizar a Lista de Endereços (lista prévia) no DMC, o Recenseador deve:',
+        options: ['visitar exclusivamente os endereços que já constam na lista prévia.', 'excluir apenas os endereços em que o produtor recusar-se a responder.', 'confirmar os endereços presentes em campo, incluir novos endereços encontrados e excluir os que não forem encontrados.', 'alterar os limites do perímetro do setor caso encontre estabelecimentos fora.', 'manter todos os endereços antigos mesmo se demolidos.'],
         correct: 2,
-        explanation: "Conforme a página 21 da apostila, atualizar a lista prévia consiste em confirmar os existentes, incluir novos endereços encontrados e excluir os inexistentes em campo."
+        explanation: 'Deve confirmar os presentes, incluir novos encontrados e excluir os não encontrados.'
       },
       {
-        id: 39,
-        subject: "Conhecimentos Técnicos",
-        text: "Em um Mapa de Setor Rural na escala de $1:50.000$, um Recenseador mede com uma régua a distância em linha reta de $3\\text{ cm}$ entre a porteira de entrada e a sede de um estabelecimento agropecuário. Na realidade do terreno, essa distância equivale a:",
-        options: [
-          "$150\\text{ metros}$.",
-          "$500\\text{ metros}$.",
-          "$1,5\\text{ quilômetros}$.",
-          "$3,0\\text{ quilômetros}$.",
-          "$15,0\\text{ quilômetros}$."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Em um Mapa de Setor Rural na escala de 1:50.000, uma distância de 3 cm no mapa equivale, na realidade, a:',
+        options: ['150 metros.', '500 metros.', '1,5 quilômetros.', '3,0 quilômetros.', '15,0 quilômetros.'],
         correct: 2,
-        explanation: "Na escala $1:50.000$, $1\\text{ cm} = 50.000\\text{ cm} = 500\\text{ m} = 0,5\\text{ km}$. Portanto, $3\\text{ cm} = 1.500\\text{ m} = 1,5\\text{ quilômetros}$."
+        explanation: '1 cm = 50.000 cm = 0,5 km. Logo, 3 cm = 1,5 km.'
       },
       {
-        id: 40,
-        subject: "Conhecimentos Técnicos",
-        text: "Na interpretação de imagens de satélite no DMC e nos mapas impressos, além dos limites definidos por corpos hídricos e rodovias, o Recenseador pode encontrar limites setoriais constituídos por retas que não estão materializadas no terreno e que conectam dois pontos de referência visíveis ou representam uma distância fixa. Esses delimitadores são chamados de:",
-        options: [
-          "linhas secas.",
-          "ramais secundários.",
-          "faces de quadra.",
-          "divisores de drenagem.",
-          "massas d'água interiores."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Limites setoriais constituídos por retas que não estão materializadas no terreno e conectam dois pontos de referência visíveis são chamados de:',
+        options: ['linhas secas.', 'ramais secundários.', 'faces de quadra.', 'divisores de drenagem.', 'massas d\'água interiores.'],
         correct: 0,
-        explanation: "Segundo a página 29 da apostila, 'linhas secas' são limites setoriais retilíneos imaginários (não materializados fisicamente no terreno) entre dois pontos visíveis ou distância fixa."
+        explanation: 'Linhas secas são retas imaginárias usadas como delimitadores de setores censitários.'
       },
       {
-        id: 41,
-        subject: "Conhecimentos Técnicos",
-        text: "Ao analisar as cinco partes que compõem o Descritivo do Setor Censitário, o Recenseador verifica a existência de um setor urbano situado integralmente no interior do perímetro de seu setor rural, listado no campo 'Setores a serem excluídos'. Diante dessa situação, o procedimento correto é:",
-        options: [
-          "realizar a coleta normalmente nessa área excluída para evitar subenumeração.",
-          "alterar o perímetro do setor no DMC para incorporar a área excluída.",
-          "não realizar a coleta de informações nesse setor excluído, pois outro Recenseador é o responsável por ele.",
-          "recensear apenas os estabelecimentos com mais de 50 hectares dentro da área excluída.",
-          "registrar os endereços como estruturas territoriais não setorizadas."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Ao verificar um setor listado no campo "Setores a serem excluídos" no Descritivo do Setor, o Recenseador deve:',
+        options: ['realizar a coleta normalmente nessa área.', 'alterar o perímetro do setor no DMC.', 'não realizar a coleta nesse setor excluído, pois outro Recenseador é responsável por ele.', 'recensear apenas os estabelecimentos com mais de 50 hectares.', 'registrar os endereços como estruturas não setorizadas.'],
         correct: 2,
-        explanation: "Conforme a página 30 da apostila, nos 'Setores a serem excluídos' encravados no setor, o Recenseador não deve coletar dados, pois outro Recenseador é o responsável por aquela área."
+        explanation: 'Não deve coletar em setores a serem excluídos, pois pertencem a outro Recenseador.'
       },
       {
-        id: 42,
-        subject: "Conhecimentos Técnicos",
-        text: "No Descritivo do Setor, pequenas localidades indígenas ou aglomerados rurais que não possuíam a quantidade mínima de domicílios para formar um setor censitário próprio aparecem listados no item 'Estruturas territoriais não setorizadas'. Nesses locais, o Recenseador deve:",
-        options: [
-          "desconsiderar a área, pois ela pertence à coleta especial exclusiva da FUNAI.",
-          "recensear normalmente os estabelecimentos ali existentes dentro do seu próprio setor, com atenção especial ao acesso e à abordagem.",
-          "aguardar a criação de um novo geocódigo antes de iniciar qualquer entrevista.",
-          "aplicar apenas o questionário de abordagem inicial sem registrar coordenadas.",
-          "encaminhar os produtores ao Posto Censitário para autopreenchimento."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Pequenas localidades indígenas ou aglomerados rurais listados em "Estruturas territoriais não setorizadas" devem ser:',
+        options: ['desconsiderados da coleta.', 'recenseados normalmente dentro do seu próprio setor, com atenção especial ao acesso e à abordagem.', 'aguardar criação de novo geocódigo.', 'receber apenas questionário de abordagem inicial.', 'encaminhados ao Posto Censitário.'],
         correct: 1,
-        explanation: "Conforme a página 31 da apostila, as estruturas territoriais não setorizadas pertencem ao setor do Recenseador e devem ser recenseadas normalmente, com cuidado redobrado no acesso e na abordagem."
+        explanation: 'Devem ser recenseadas normalmente no setor, com atenção especial ao acesso e abordagem.'
       },
       {
-        id: 43,
-        subject: "Conhecimentos Técnicos",
-        text: "Sobre a divisão político-administrativa do Brasil utilizada como referência pelo IBGE, assinale a afirmação correta.",
-        options: [
-          "Os distritos possuem autonomia política e administrativa plena, independentes dos governos municipais.",
-          "Todos os municípios brasileiros são obrigatoriamente divididos em subdistritos.",
-          "Os municípios são unidades federativas autônomas de caráter local criadas, incorporadas, fundidas ou desmembradas por lei estadual.",
-          "O Distrito Federal é dividido em múltiplos municípios autônomos.",
-          "O setor censitário é uma unidade político-administrativa criada por decreto da prefeitura municipal."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Sobre a divisão político-administrativa do Brasil utilizada pelo IBGE, assinale a afirmação correta.',
+        options: ['Os distritos possuem autonomia política plena.', 'Todos os municípios são divididos em subdistritos.', 'Os municípios são unidades federativas autônomas criadas, incorporadas, fundidas ou desmembradas por lei estadual.', 'O Distrito Federal é dividido em múltiplos municípios.', 'O setor censitário é criado por decreto da prefeitura.'],
         correct: 2,
-        explanation: "Conforme páginas 32 e 33 da apostila, os municípios são unidades federativas autônomas criadas por lei estadual; distritos não têm autonomia; subdistritos existem apenas em cidades maiores."
+        explanation: 'Municípios são unidades autônomas criadas por lei estadual.'
       },
       {
-        id: 44,
-        subject: "Conhecimentos Técnicos",
-        text: "Todo setor censitário recebe um identificador numérico único denominado geocódigo (por exemplo: 51 04104 05 00 0016), que aparece no mapa e no canto superior direito do Descritivo do Setor. A sequência hierárquica das informações reunidas nesse código, da esquerda para a direita, é:",
-        options: [
-          "Região, Estado, Município, Distrito e Setor.",
-          "Estado (UF), Município, Distrito, Subdistrito e Número do Setor.",
-          "Agência, Posto Censitário, Município, Localidade e Setor.",
-          "Estado (UF), Região Intermediária, Município, Bairro e Setor.",
-          "Município, Distrito, Subdistrito, Setor e Número do Estabelecimento."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'A sequência hierárquica das informações reunidas no geocódigo de um setor censitário, da esquerda para a direita, é:',
+        options: ['Região, Estado, Município, Distrito e Setor.', 'Estado (UF), Município, Distrito, Subdistrito e Número do Setor.', 'Agência, Posto, Município, Localidade e Setor.', 'Estado, Região Intermediária, Município, Bairro e Setor.', 'Município, Distrito, Subdistrito, Setor e Estabelecimento.'],
         correct: 1,
-        explanation: "Conforme a página 34 da apostila, o geocódigo segue exatamente a ordem: Estado (UF), Município, Distrito, Subdistrito e Número do Setor."
+        explanation: 'Geocódigo = UF + Município + Distrito + Subdistrito + Número do Setor.'
       },
       {
-        id: 45,
-        subject: "Conhecimentos Técnicos",
-        text: "Na classificação dos setores censitários pelo IBGE quanto à 'situação' e ao 'tipo', um setor censitário com mais de 50 domicílios associados a Projetos de Assentamento rural, caracterizado pelo adensamento de domicílios de famílias assentadas e alta concentração de estabelecimentos agropecuários, é classificado como tipo:",
-        options: [
-          "Aglomerado subnormal.",
-          "Núcleo urbano.",
-          "Agrovila.",
-          "Alojamento/Acampamento.",
-          "Setor com Baixo Patamar Domiciliar."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Um setor censitário com mais de 50 domicílios associados a Projetos de Assentamento rural é classificado como tipo:',
+        options: ['Aglomerado subnormal.', 'Núcleo urbano.', 'Agrovila.', 'Alojamento/Acampamento.', 'Setor com Baixo Patamar Domiciliar.'],
         correct: 2,
-        explanation: "Conforme a página 38 da apostila, 'Agrovila' é o setor com mais de 50 domicílios vinculado a Projetos de Assentamento rural."
+        explanation: 'Agrovila é o setor rural com mais de 50 domicílios de Projetos de Assentamento.'
       },
       {
-        id: 46,
-        subject: "Conhecimentos Técnicos",
-        text: "Em relação à coleta de dados junto aos Povos e Comunidades Tradicionais (PCTs), sobre o registro do pertencimento étnico e as Áreas de Interesse Operacional (AIOs), é correto afirmar que:",
-        options: [
-          "o pertencimento étnico exige comprovação documental oficial, não sendo admitida autodeclaração.",
-          "uma pessoa pode pertencer a apenas uma única comunidade tradicional no cadastro do Censo.",
-          "as AIOs coincidem obrigatoriamente com os limites exatos de um único setor censitário.",
-          "quando um setor pertence total ou parcialmente a uma AIO, essa área é carregada automaticamente no mapa digital e libera perguntas específicas no DMC.",
-          "em Terras Indígenas, a consulta prévia às lideranças é dispensada nos levantamentos estatísticos."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Em relação às Áreas de Interesse Operacional (AIOs) e Povos e Comunidades Tradicionais, é correto afirmar que:',
+        options: ['o pertencimento étnico exige comprovação documental oficial.', 'uma pessoa pode pertencer a apenas uma comunidade tradicional.', 'as AIOs coincidem obrigatoriamente com um único setor.', 'quando um setor pertence total ou parcialmente a uma AIO, essa área aparece no mapa digital e libera perguntas específicas no DMC.', 'a consulta prévia às lideranças indígenas é dispensada.'],
         correct: 3,
-        explanation: "Conforme páginas 40 a 42 da apostila, a sobreposição com uma AIO carrega automaticamente a camada no mapa digital e habilita perguntas específicas no DMC."
+        explanation: 'A sobreposição com uma AIO é exibida no mapa digital e libera perguntas específicas no DMC.'
       },
       {
-        id: 47,
-        subject: "Conhecimentos Técnicos",
-        text: "Segundo o Censo Demográfico 2022 citado na apostila do IBGE, apenas $67,1\\%$ dos indígenas residentes em terras indígenas falam português no domicílio. Para viabilizar a coleta de dados nessas áreas quando necessário, a indicação de um guia institucional e/ou guia-intérprete para acompanhar o Recenseador é feita com o apoio da:",
-        options: [
-          "FAO e do INCRA.",
-          "FUNAI e da SESAI.",
-          "ECT e da EMBRAPA.",
-          "Receita Federal e da Polícia Federal.",
-          "Prefeitura Municipal e do Posto Zootécnico."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'A indicação de guia institucional e/ou guia-intérprete para coleta em terras indígenas é feita com o apoio da:',
+        options: ['FAO e do INCRA.', 'FUNAI e da SESAI.', 'ECT e da EMBRAPA.', 'Receita Federal e da Polícia Federal.', 'Prefeitura Municipal e do Posto Zootécnico.'],
         correct: 1,
-        explanation: "Conforme a página 42 da apostila, a indicação de guia institucional ou guia-intérprete conta com o apoio da FUNAI e da SESAI."
+        explanation: 'Conta com o apoio da FUNAI e da SESAI.'
       },
       {
-        id: 48,
-        subject: "Conhecimentos Técnicos",
-        text: "No padrão de endereçamento do Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE) adotado pelo IBGE, analise o seguinte registro: 'Rodovia BR-101, 6 Km, Rua interna A, Casa 2 – Nova Canaã, 78414-003'. Nesse endereço, os elementos '6 Km' e 'Rua interna A, Casa 2' correspondem, respectivamente, a:",
-        options: [
-          "Complemento e Ponto de referência.",
-          "Número/Modificador e Complemento.",
-          "Logradouro e Localidade.",
-          "Número e Ponto de referência.",
-          "Modificador e Localidade."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'No endereço "Rodovia BR-101, 6 Km, Rua interna A, Casa 2 – Nova Canaã, 78414-003", os elementos "6 Km" e "Rua interna A, Casa 2" correspondem a:',
+        options: ['Complemento e Ponto de referência.', 'Número/Modificador e Complemento.', 'Logradouro e Localidade.', 'Número e Ponto de referência.', 'Modificador e Localidade.'],
         correct: 1,
-        explanation: "Conforme página 47 da apostila: '6' = Número, 'Km' = Modificador e 'Rua interna A, Casa 2' = Complemento."
+        explanation: '6 = Número, Km = Modificador; Rua interna A, Casa 2 = Complemento.'
       },
       {
-        id: 49,
-        subject: "Conhecimentos Técnicos",
-        text: "Sobre o preenchimento do componente 'Ponto de referência' no registro de endereços do Censo Agropecuário, assinale a diretriz correta estabelecida na apostila.",
-        options: [
-          "É facultativo mesmo quando o endereço não possui número nem complemento.",
-          "Deve identificar o nome completo do proprietário ou morador vizinho para facilitar a localização.",
-          "É obrigatório nos casos em que o endereço não possui número ou complemento que permita sua localização no logradouro, sendo vedado identificar pessoas nos componentes do endereço.",
-          "Deve ser preenchido com expressões genéricas como 'zona rural' ou 'sítio sem nome'.",
-          "Substitui a necessidade de capturar as coordenadas geográficas no DMC."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Sobre o componente "Ponto de referência" no registro de endereços, assinale a diretriz correta:',
+        options: ['É facultativo mesmo sem número nem complemento.', 'Deve identificar o nome completo do proprietário.', 'É obrigatório quando não há número ou complemento que localize a unidade, sendo vedado identificar pessoas.', 'Deve usar expressões como "zona rural".', 'Substitui as coordenadas geográficas.'],
         correct: 2,
-        explanation: "Conforme a página 47 da apostila, o ponto de referência é obrigatório na ausência de número/complemento localizador, sendo proibido identificar pessoas nos componentes do endereço."
+        explanation: 'É obrigatório sem número/complemento, mas proibido identificar pessoas (sigilo estatístico).'
       },
       {
-        id: 50,
-        subject: "Conhecimentos Técnicos",
-        text: "Sobre a captura de coordenadas geográficas em áreas rurais no 12º Censo Agropecuário, a apostila orienta que:",
-        options: [
-          "a captura deve ocorrer automaticamente de forma contínua enquanto o recenseador trafega pela rodovia.",
-          "o local ideal de captura do ponto de coordenadas é na entrada da edificação que representa a sede do estabelecimento, caso haja.",
-          "a latitude varia de $0^{\\circ}$ a $180^{\\circ}$ Leste ou Oeste, e a longitude varia de $0^{\\circ}$ a $90^{\\circ}$ Norte ou Sul.",
-          "uma coordenada com latitude $-22.326$ e longitude $-42.669$ indica um ponto ao norte do Equador e a leste de Greenwich.",
-          "o uso do GPS do DMC dispensa completamente a consulta ao mapa do setor em papel."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Sobre a captura de coordenadas geográficas em áreas rurais no 12º Censo Agropecuário, o local ideal de captura é:',
+        options: ['automaticamente na rodovia.', 'na entrada da edificação que representa a sede do estabelecimento, caso haja.', 'apenas em marcos de longitude.', 'em qualquer ponto aleatório do município.', 'dispensada pelo uso do mapa em papel.'],
         correct: 1,
-        explanation: "Conforme a página 49 da apostila, o local ideal para capturar a coordenada rural é na entrada da edificação que representa a sede do estabelecimento."
+        explanation: 'O local ideal é na entrada da sede do estabelecimento (ponto de acesso).'
       },
       {
-        id: 51,
-        subject: "Conhecimentos Técnicos",
-        text: "Considerando que a data de referência do 12º Censo Agropecuário é $31/12/2026$ e o período de referência é de $01/01/2026$ a $31/12/2026$, um recenseador deve registrar, respectivamente, uma informação referida à data de referência e uma referida ao período de referência ao anotar:",
-        options: [
-          "a quantidade total de soja colhida no ano e a área total do estabelecimento em $31/12/2026$.",
-          "o efetivo de bovinos existentes em $31/12/2026$ e o volume de leite produzido ao longo de $2026$.",
-          "o total de adubos aplicados durante a safra e o número de nascimentos de bezerros no ano.",
-          "a venda de madeira ocorrida em julho de $2026$ e o número de trabalhadores contratados na colheita.",
-          "o estoque de café armazenado em $31/12/2026$ e o número de tratores existentes em $31/12/2026$."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Um exemplo correto de informação da Data de Referência (31/12/2026) e do Período de Referência (2026), respectivamente, é:',
+        options: ['soja colhida no ano e área total em 31/12/2026.', 'o efetivo de bovinos existentes em 31/12/2026 e o volume de leite produzido ao longo de 2026.', 'adubos aplicados na safra e nascimentos de bezerros.', 'venda de madeira em julho e trabalhadores contratados.', 'estoque de café em 31/12/2026 e número de tratores em 31/12/2026.'],
         correct: 1,
-        explanation: "Data de referência ($31/12/2026$) = fotografia do estoque/efetivo existente naquele dia (efetivo de bovinos). Período de referência ($01/01/2026$ a $31/12/2026$) = fluxo ocorrido no ano (leite produzido)."
+        explanation: 'Data de referência = fotografia/estoque (bovinos em 31/12); Período = fluxo/produção (leite em 2026).'
       },
       {
-        id: 52,
-        subject: "Conhecimentos Técnicos",
-        text: "Durante a cobertura de um setor rural, um Recenseador visita uma chácara onde a família cultiva mandioca e cria galinhas prioritariamente para atender às suas necessidades vitais de alimentação, dependendo dessa atividade para a maior parte de sua dieta e trocando eventualmente pequenas sobras com vizinhos. De acordo com a apostila do IBGE, essa unidade:",
-        options: [
-          "não deve ser recenseada, por se tratar de consumo próprio sem finalidade comercial.",
-          "caracteriza produção de subsistência e deve ser recenseada como estabelecimento agropecuário.",
-          "só será recenseada se possuir área superior a 5 hectares e registro formal de produtor.",
-          "deve ser classificada como unidade de lazer e deleite dos moradores.",
-          "deve ser registrada apenas na lista de endereços, sem aplicação do questionário."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Uma chácara familiar voltada à alimentação própria (subsistência), com troca eventual de pequenas sobras:',
+        options: ['não deve ser recenseada.', 'caracteriza produção de subsistência e deve ser recenseada como estabelecimento agropecuário.', 'só é recenseada se maior que 5 hectares.', 'é classificada como unidade de lazer.', 'é registrada apenas na lista de endereços.'],
         correct: 1,
-        explanation: "Conforme a página 53 da apostila, produção de subsistência voltada às necessidades vitais da família (ainda que haja troca/venda eventual de sobras) deve ser recenseada."
+        explanation: 'Produção de subsistência é unidade recenseável.'
       },
       {
-        id: 53,
-        subject: "Conhecimentos Técnicos",
-        text: "A apostila do 12º Censo Agropecuário estabelece que determinados locais e atividades devem ser automaticamente excluídos da coleta, independentemente do que cultivam ou criam. Assinale a alternativa que apresenta APENAS unidades NÃO recenseáveis.",
-        options: [
-          "Estabelecimento de hidroponia, lavoura permanente de café e pesque-pague com engorda de peixes.",
-          "Sítio exclusivamente de lazer, criação de animais para produção de vacinas em laboratório e horto/estação experimental.",
-          "Assentamento rural de subsistência, apicultura em mata nativa e extrativismo de açaí.",
-          "Estabelecimento agropecuário situado em área urbana e criação de camarões em viveiros.",
-          "Propriedade rural com plantio de eucalipto para celulose e criação de abelhas."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Assinale a alternativa que apresenta APENAS unidades NÃO recenseáveis:',
+        options: ['Hidroponia, café e pesque-pague com engorda.', 'Sítio exclusivamente de lazer, criação de animais para vacinas em laboratório e horto/estação experimental.', 'Assentamento de subsistência, apicultura e açaí.', 'Estabelecimento em área urbana e camarão em viveiro.', 'Plantio de eucalipto e criação de abelhas.'],
         correct: 1,
-        explanation: "Conforme páginas 54 e 55 da apostila: sítio exclusivamente de lazer, criação para fins científicos/vacinas e hortos/estações experimentais são unidades não recenseáveis."
+        explanation: 'Lazer exclusivo, fins científicos/vacinas e estações experimentais não são recenseáveis.'
       },
       {
-        id: 54,
-        subject: "Conhecimentos Técnicos",
-        text: "Em relação às atividades agropecuárias, florestais e aquícolas exemplificadas na apostila, um estabelecimento comercial do tipo 'pesque-pague' será considerado estabelecimento agropecuário recenseável apenas quando:",
-        options: [
-          "estiver localizado fora do perímetro urbano do município.",
-          "realizar exclusivamente a compra de peixes já criados de terceiros para revenda imediata.",
-          "houver criação e engorda de peixes no local.",
-          "possuir restaurante e estrutura de hospedagem para turistas.",
-          "a pesca for praticada apenas em rios naturais navegáveis."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Um estabelecimento comercial do tipo "pesque-pague" é considerado recenseável apenas quando:',
+        options: ['estiver fora do perímetro urbano.', 'comprar peixes prontos para revenda.', 'houver criação e engorda de peixes no local.', 'possuir restaurante e hospedagem.', 'a pesca for em rios navegáveis.'],
         correct: 2,
-        explanation: "Conforme a página 56 da apostila, o pesque-pague só é recenseado se houver criação e engorda de peixes no local."
+        explanation: 'Só é recenseável quando há criação e engorda de peixes.'
       },
       {
-        id: 55,
-        subject: "Conhecimentos Técnicos",
-        text: "Ao visitar uma propriedade rural, o Recenseador é informado pelo proprietário que, durante o período de referência ($2026$), a terra havia sido cedida em comodato (empréstimo gratuito) ao Sr. Carlos, que plantou e colheu milho no local, mas deixou a propriedade antes da data de referência ($31/12/2026$). Localizando o Sr. Carlos no setor, o Recenseador deve:",
-        options: [
-          "ignorar a produção de $2026$, pois o produtor não ocupava mais a terra na data de referência.",
-          "registrar a produção em nome do proprietário legal da terra para evitar duplicidade.",
-          "realizar a coleta das informações referentes àquela produção junto ao Sr. Carlos, assinalando no questionário o item que identifica o produtor sem área.",
-          "excluir o endereço do DMC, já que o contrato de comodato não envolve pagamento de aluguel.",
-          "aguardar a próxima safra para verificar quem ocupará o terreno."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Quem produziu em terras cedidas em comodato durante 2026 mas saiu antes de 31/12/2026 deve ser:',
+        options: ['ignorado na coleta.', 'registrado em nome do proprietário legal.', 'recenseado como "produtor sem área".', 'excluído do DMC.', 'avaliado apenas na próxima safra.'],
         correct: 2,
-        explanation: "Conforme páginas 57 e 58 da apostila, quem produziu durante o período de referência em terra arrendada/comodato mas já havia saído antes da data de referência é recenseado como 'produtor sem área'."
+        explanation: 'Enquadra-se como "produtor sem área" e deve ter sua produção recenseada.'
       },
       {
-        id: 56,
-        subject: "Conhecimentos Técnicos",
-        text: "Na abordagem de situações especiais descritas na apostila do 12º Censo Agropecuário, sobre os estabelecimentos agropecuários pertencentes a indústrias e as unidades especializadas em confinamento de gado ('boitel'), é correto afirmar que:",
-        options: [
-          "nos estabelecimentos vinculados a indústrias, o Censo Agropecuário coleta tanto os dados agrícolas quanto o faturamento e os salários da fábrica.",
-          "as unidades de confinamento de gado ('boitel') são sempre recenseadas com o total de cabeças presentes, mesmo que todos os animais pertençam a terceiros.",
-          "nos estabelecimentos pertencentes a indústrias, investiga-se somente a parte diretamente ligada à atividade agropecuária, florestal e aquícola.",
-          "no boitel, os animais pertencentes a terceiros não são computados em nenhum estabelecimento do Censo.",
-          "estabelecimentos pertencentes a pessoas jurídicas industriais são automaticamente excluídos do Censo Agropecuário."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Nos estabelecimentos agropecuários pertencentes a indústrias:',
+        options: ['coletam-se dados agrícolas e salários da fábrica.', 'boitel conta sempre gado de terceiros.', 'investiga-se somente a parte diretamente ligada à atividade agropecuária, florestal e aquícola.', 'animais de terceiros não são contados em nenhum lugar.', 'são automaticamente excluídos do Censo.'],
         correct: 2,
-        explanation: "Conforme página 59 da apostila, em estabelecimentos de indústrias investiga-se apenas a atividade agropecuária/florestal/aquícola; e no boitel, animais de terceiros são declarados nos estabelecimentos de seus donos."
+        explanation: 'Investiga-se exclusivamente a atividade agropecuária, florestal e aquícola.'
       },
       {
-        id: 57,
-        subject: "Conhecimentos Técnicos",
-        text: "Um estabelecimento agropecuário contínuo tem suas terras estendendo-se pelo Setor $0012$ (onde está localizada sua Sede administrativa) e pelo Setor $0015$, ambos pertencentes a municípios vizinhos distintos (Município X e Município Y). De acordo com a regra metodológica da apostila, esse estabelecimento deve ser recenseado:",
-        options: [
-          "dividido em dois questionários distintos, um em cada setor censitário.",
-          "integralmente no setor e no município onde estiver localizada a sua Sede.",
-          "obrigatoriamente no setor que contiver a maior extensão em hectares, independentemente da Sede.",
-          "apenas no município que apresentar maior densidade demográfica.",
-          "pelo Agente Censitário Nacional, por envolver limite intermunicipal."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Um estabelecimento contínuo que se estende por dois setores em municípios diferentes deve ser recenseado:',
+        options: ['dividido em dois questionários.', 'integralmente no setor e município onde estiver localizada a sua Sede.', 'obrigatoriamente no setor de maior área em hectares.', 'no município de maior densidade demográfica.', 'pelo Analista Censitário Nacional.'],
         correct: 1,
-        explanation: "Conforme página 61 da apostila, o estabelecimento que abrange mais de um setor ou município é recenseado integralmente onde está sua Sede."
+        explanation: 'Sempre integralmente onde se localiza a Sede do estabelecimento.'
       },
       {
-        id: 58,
-        subject: "Conhecimentos Técnicos",
-        text: "Um mesmo produtor rural explora três glebas de terras separadas entre si (áreas não contínuas) dentro do mesmo município, utilizando os mesmos tratores e implementos, os mesmos trabalhadores e sob uma única administração. Considerando que uma estrada municipal atravessa uma dessas glebas, quantos estabelecimentos agropecuários devem ser recenseados?",
-        options: [
-          "Quatro estabelecimentos distintos, pois a estrada divide uma das glebas.",
-          "Três estabelecimentos distintos, um para cada área separada fisicamente.",
-          "Um único estabelecimento agropecuário, pois atende às quatro condições exigidas e estradas não caracterizam descontinuidade.",
-          "Dois estabelecimentos: um para as áreas próprias e outro para as áreas arrendadas.",
-          "Nenhum estabelecimento, pois áreas não contínuas são investigadas por amostragem."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Três glebas não contínuas no mesmo município, com mesmos recursos técnicos/humanos e única administração (atravessadas por estrada), formam:',
+        options: ['quatro estabelecimentos.', 'três estabelecimentos.', 'um único estabelecimento agropecuário.', 'dois estabelecimentos.', 'nenhum estabelecimento.'],
         correct: 2,
-        explanation: "Conforme páginas 61 e 62 da apostila, áreas não contínuas no mesmo município com mesmos recursos técnicos, mesmos trabalhadores e única administração formam 1 único estabelecimento (estradas/rios não quebram continuidade)."
+        explanation: 'Atendendo às 4 condições, áreas não contínuas formam um único estabelecimento (estradas não separam).'
       },
       {
-        id: 59,
-        subject: "Conhecimentos Técnicos",
-        text: "Ao encontrar um estabelecimento agropecuário em processo de sucessão (herança) ou litígio judicial, o Recenseador deve aplicar as regras específicas da apostila. Assinale a alternativa correta sobre esses casos.",
-        options: [
-          "Havendo consenso entre os herdeiros na partilha, preenche-se um questionário separado para cada herdeiro registrado na certidão de óbito.",
-          "Quando cada herdeiro ocupa e explora individualmente uma parte do terreno, considera-se tudo como um único estabelecimento sob responsabilidade do inventariante.",
-          "Havendo disputa judicial (litígio), o estabelecimento deve ser recenseado considerando como produtor a pessoa que, na data de referência, era responsável economicamente pela exploração.",
-          "Estabelecimentos em litígio judicial têm a coleta suspensa até a sentença definitiva do juiz.",
-          "Estabelecimentos novos que ainda não tiveram colheita por terem apenas pés novos em idade não produtiva não devem ser recenseados."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Em caso de disputa judicial (litígio) em um estabelecimento agropecuário:',
+        options: ['preenche-se um questionário por herdeiro.', 'considera-se sempre o inventariante.', 'considera-se como produtor a pessoa que, na data de referência, era responsável economicamente pela exploração.', 'a coleta fica suspensa até sentença.', 'estabelecimentos novos não são recenseados.'],
         correct: 2,
-        explanation: "Conforme páginas 64 e 65 da apostila, havendo litígio judicial, recenseia-se em nome da pessoa que na data de referência era responsável economicamente pela exploração."
+        explanation: 'Em litígio, recenseia-se quem era responsável economicamente na data de referência.'
       },
       {
-        id: 60,
-        subject: "Conhecimentos Técnicos",
-        text: "Nas áreas de exploração comunitária — como reservas extrativistas ou terras indígenas onde uma mesma área é utilizada coletivamente por diferentes famílias —, o procedimento de preenchimento dos questionários do Censo Agropecuário diferencia-se conforme a organização da produção da seguinte maneira:",
-        options: [
-          "na produção coletiva (famílias trabalham juntas e dividem a produção), preenche-se apenas um questionário; na produção individual (cada família decide o que produzir e seu destino), preenche-se um questionário para cada família.",
-          "tanto na produção coletiva quanto na produção individual preenche-se obrigatoriamente um único questionário para toda a comunidade.",
-          "na produção coletiva preenche-se um questionário por morador adulto, e na produção individual preenche-se um questionário único da associação.",
-          "áreas de exploração comunitária são dispensadas do questionário agropecuário, sendo investigadas apenas pelo Censo Demográfico.",
-          "na produção individual, as famílias são classificadas como produtoras sem área e dispensadas da entrevista."
-        ],
+        contest: 'IBGE 2027',
+        subject: 'tec',
+        subjectLabel: 'Conhecimentos Técnicos',
+        text: 'Nas áreas de exploração comunitária, a regra de preenchimento é:',
+        options: ['produção coletiva = um questionário; produção individual = um questionário para cada família.', 'sempre um questionário único.', 'coletiva = um por morador; individual = um da associação.', 'áreas comunitárias são dispensadas.', 'produção individual é produtor sem área.'],
         correct: 0,
-        explanation: "Conforme página 66 da apostila: exploração comunitária com produção coletiva = 1 questionário único; com produção individual = 1 questionário por família."
+        explanation: 'Produção coletiva = 1 questionário; produção individual = 1 por família.'
       }
     ];
 
-    // ESTADO DA PROVA
+    let allHistory = JSON.parse(localStorage.getItem('mconcurso_history') || '[]');
     let activeQuestions = [];
-    let totalSeconds = 4 * 60 * 60;
-    let remainingSeconds = totalSeconds;
-    let timerInterval = null;
-    let isPaused = false;
-    let isFinished = false;
-    let currentIdx = 0;
-    let currentFilter = 'all';
-
-    // Respostas do candidato: null = pulada/em branco, 0..4 = alternativa escolhida
+    let currentContest = 'IBGE 2027';
     let userAnswers = [];
-    // Marcações de revisão: true/false
-    let flaggedQuestions = [];
+    let flagged = [];
+    let currentIdx = 0;
+    let isFinished = false;
+    let isPaused = false;
+    let remainingSeconds = 3600;
+    let timerInterval = null;
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      if (user === 'matheus123zn' && pass === 'matheus2014') {
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        renderDashboard();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      clearInterval(timerInterval);
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('exam-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      const painel = document.getElementById('tab-painel');
+      const simulados = document.getElementById('tab-simulados');
+      const config = document.getElementById('config-screen');
+      const btnP = document.getElementById('tab-btn-painel');
+      const btnS = document.getElementById('tab-btn-simulados');
+
+      config.classList.add('hidden');
+      if (tab === 'painel') {
+        painel.classList.remove('hidden');
+        simulados.classList.add('hidden');
+        btnP.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnS.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderDashboard();
+      } else {
+        painel.classList.add('hidden');
+        simulados.classList.remove('hidden');
+        btnS.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnP.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+    }
+
+    function openContestConfig(contestName) {
+      currentContest = contestName;
+      document.getElementById('tab-painel').classList.add('hidden');
+      document.getElementById('tab-simulados').classList.add('hidden');
+      document.getElementById('config-screen').classList.remove('hidden');
+      document.getElementById('config-title').textContent = `Configurar Simulado — ${contestName}`;
+      updateConfigSummary();
+    }
 
     function getSelectedSubjects() {
-      const subjects = [];
-      if (document.getElementById('chk-pt').checked) subjects.push('Língua Portuguesa');
-      if (document.getElementById('chk-mat').checked) subjects.push('Matemática');
-      if (document.getElementById('chk-tec').checked) subjects.push('Conhecimentos Técnicos');
-      return subjects;
+      const selected = [];
+      if (document.getElementById('chk-pt').checked) selected.push('pt');
+      if (document.getElementById('chk-mat').checked) selected.push('mat');
+      if (document.getElementById('chk-tec').checked) selected.push('tec');
+      return selected;
     }
 
-    function updateStartSummary() {
+    function updateConfigSummary() {
       const selected = getSelectedSubjects();
-      const filtered = QUESTIONS.filter(q => selected.includes(q.subject));
-      const count = filtered.length;
-      const secs = count * 4 * 60; // 4 minutos por questão (proporcional às 4h para 60q)
-      const summary = document.getElementById('start-selection-summary');
-      const err = document.getElementById('start-error');
+      const count = QUESTION_BANK.filter(q => q.contest === currentContest && selected.includes(q.subject)).length;
+      document.getElementById('config-q-count').textContent = count;
+      document.getElementById('config-start-btn').disabled = count === 0;
+    }
 
-      if (count === 0) {
-        summary.textContent = '0 questões • 00:00:00';
-        summary.classList.add('text-rose-600');
-        summary.classList.remove('text-blue-600');
+    window.loadCloudHistory = async function() {
+      if (!window.cloudDb) return;
+      try {
+        const { db, collection, getDocs, query, orderBy } = window.cloudDb;
+        const q = query(collection(db, 'tentativas'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const cloudItems = [];
+        snap.forEach(doc => cloudItems.push(doc.data()));
+        if (cloudItems.length > 0) {
+          allHistory = cloudItems;
+          localStorage.setItem('mconcurso_history', JSON.stringify(allHistory));
+          renderDashboard();
+        }
+      } catch (e) {}
+    };
+
+    function renderDashboard() {
+      const filter = document.getElementById('contest-filter').value;
+      const filtered = filter === 'all' ? allHistory : allHistory.filter(h => (h.contest || 'IBGE 2027') === filter);
+
+      document.getElementById('dash-attempts').textContent = filtered.length;
+      const avg = filtered.length
+        ? Math.round(filtered.reduce((acc, h) => acc + (h.percent || 0), 0) / filtered.length)
+        : 0;
+      document.getElementById('dash-avg').textContent = `${avg}%`;
+
+      const stats = { pt: { r: 0, w: 0 }, mat: { r: 0, w: 0 }, tec: { r: 0, w: 0 } };
+      filtered.forEach(h => {
+        ['pt', 'mat', 'tec'].forEach(k => {
+          if (h.stats && h.stats[k]) {
+            stats[k].r += h.stats[k].r || 0;
+            stats[k].w += h.stats[k].w || 0;
+          }
+        });
+      });
+
+      ['pt', 'mat', 'tec'].forEach(k => {
+        const total = stats[k].r + stats[k].w;
+        const pct = total ? Math.round((stats[k].r / total) * 100) : 0;
+        document.getElementById(`dash-${k}-pct`).textContent = `${pct}%`;
+        document.getElementById(`dash-${k}-right`).textContent = stats[k].r;
+        document.getElementById(`dash-${k}-wrong`).textContent = stats[k].w;
+      });
+
+      const listEl = document.getElementById('cloud-history-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="text-slate-400 italic">Nenhum simulado concluído para este filtro.</p>';
       } else {
-        summary.textContent = `${count} questões • ${formatTime(secs)}`;
-        summary.classList.remove('text-rose-600');
-        summary.classList.add('text-blue-600');
-        err.classList.add('hidden');
+        listEl.innerHTML = filtered.slice(0, 10).map(item => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <div>
+              <div class="font-bold text-slate-800">${item.contest || 'IBGE 2027'}</div>
+              <div class="text-[11px] text-slate-500">${item.date || 'Recente'}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-extrabold text-blue-600">${item.percent}%</div>
+              <div class="text-[11px] text-slate-500">${item.score}/${item.total} acertos</div>
+            </div>
+          </div>
+        `).join('');
       }
     }
 
-    // INICIAR PROVA
-    function startExam() {
+    function startExam(contestName) {
+      currentContest = contestName;
       const selected = getSelectedSubjects();
-      if (selected.length === 0) {
-        document.getElementById('start-error').classList.remove('hidden');
-        return;
+      if (selected.length === 0) return;
+
+      activeQuestions = QUESTION_BANK.filter(q => q.contest === contestName && selected.includes(q.subject));
+      if (document.getElementById('config-shuffle').checked) {
+        activeQuestions = [...activeQuestions].sort(() => Math.random() - 0.5);
       }
 
-      activeQuestions = QUESTIONS.filter(q => selected.includes(q.subject));
-      totalSeconds = activeQuestions.length * 4 * 60;
-      remainingSeconds = totalSeconds;
-      isPaused = false;
-      isFinished = false;
-      currentIdx = 0;
-      currentFilter = 'all';
+      const customMinutes = parseInt(document.getElementById('config-time').value, 10);
       userAnswers = new Array(activeQuestions.length).fill(null);
-      flaggedQuestions = new Array(activeQuestions.length).fill(false);
+      flagged = new Array(activeQuestions.length).fill(false);
+      currentIdx = 0;
+      isFinished = false;
+      isPaused = false;
+      remainingSeconds = (isNaN(customMinutes) || customMinutes < 1 ? activeQuestions.length * 3 : customMinutes) * 60;
 
-      // Atualizar visibilidade das seções no cartão-resposta
-      document.getElementById('section-pt').classList.toggle('hidden', !selected.includes('Língua Portuguesa'));
-      document.getElementById('section-mat').classList.toggle('hidden', !selected.includes('Matemática'));
-      document.getElementById('section-tec').classList.toggle('hidden', !selected.includes('Conhecimentos Técnicos'));
-
-      // Atualizar totais na interface
-      document.getElementById('top-total-q').textContent = activeQuestions.length;
-      document.getElementById('filter-total-q').textContent = activeQuestions.length;
-      document.getElementById('modal-total-q').textContent = activeQuestions.length;
-      document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
-      document.getElementById('timer-box').className = 'flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl shadow-inner';
-      document.getElementById('header-status-badge').textContent = 'Modo Prova Real • Sem Spoilers';
-      document.getElementById('header-status-badge').className = 'text-xs font-medium text-blue-600';
-      document.getElementById('pause-btn').classList.remove('hidden');
-      document.getElementById('finish-btn').classList.remove('hidden');
-      document.getElementById('summary-btn').classList.add('hidden');
-      document.getElementById('skip-btn').classList.remove('hidden');
-      document.getElementById('legend-running').classList.remove('hidden');
-      document.getElementById('legend-finished').classList.add('hidden');
-      document.getElementById('result-panel').classList.add('hidden');
-
-      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('exam-header-title').textContent = `Mconcurso • ${contestName}`;
+      document.getElementById('app-screen').classList.add('hidden');
       document.getElementById('exam-screen').classList.remove('hidden');
-      setFilter('all');
+      document.getElementById('result-panel').classList.add('hidden');
+      document.getElementById('finish-btn').classList.remove('hidden');
+      document.getElementById('pause-btn').classList.remove('hidden');
+
       renderQuestion();
-      renderNavigator();
       startTimer();
     }
 
-    function backToLobby() {
+    function backToApp() {
       clearInterval(timerInterval);
       document.getElementById('exam-screen').classList.add('hidden');
-      document.getElementById('start-screen').classList.remove('hidden');
-      updateStartSummary();
+      document.getElementById('app-screen').classList.remove('hidden');
+      renderDashboard();
     }
 
-    // CRONÔMETRO
-    function formatTime(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
-      return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    function formatTime(s) {
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
     }
 
     function startTimer() {
       clearInterval(timerInterval);
+      document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
       timerInterval = setInterval(() => {
-        if (!isPaused && !isFinished) {
-          remainingSeconds--;
-          const display = document.getElementById('timer-display');
-          const box = document.getElementById('timer-box');
-          display.textContent = formatTime(Math.max(0, remainingSeconds));
-
-          // Alerta nos últimos 15 minutos
-          if (remainingSeconds <= 900 && remainingSeconds > 0) {
-            box.classList.remove('bg-slate-900');
-            box.classList.add('bg-rose-700', 'animate-pulse');
-          }
-
-          if (remainingSeconds <= 0) {
-            clearInterval(timerInterval);
-            confirmFinishExam(true);
-          }
-        }
+        if (isPaused || isFinished) return;
+        remainingSeconds--;
+        document.getElementById('timer-display').textContent = formatTime(Math.max(0, remainingSeconds));
+        if (remainingSeconds <= 0) confirmFinishExam();
       }, 1000);
     }
 
     function togglePause() {
-      if (isFinished) return;
       isPaused = !isPaused;
-      const overlay = document.getElementById('pause-overlay');
-      const btn = document.getElementById('pause-btn');
-      if (isPaused) {
-        overlay.classList.remove('hidden');
-        btn.textContent = 'Retomar';
-      } else {
-        overlay.classList.add('hidden');
-        btn.textContent = 'Pausar';
-      }
+      document.getElementById('pause-btn').textContent = isPaused ? 'Retomar' : 'Pausar';
     }
 
-    // RENDERIZAR QUESTÃO ATUAL
     function renderQuestion() {
       const q = activeQuestions[currentIdx];
-      const numStr = String(q.id).padStart(2, '0');
-
-      document.getElementById('q-number-badge').textContent = `Questão ${numStr}`;
-      document.getElementById('q-subject-badge').textContent = q.subject;
+      document.getElementById('q-number-badge').textContent = `Questão ${String(currentIdx + 1).padStart(2, '0')}`;
+      document.getElementById('q-subject-badge').textContent = q.subjectLabel;
       document.getElementById('q-text').textContent = q.text;
+      document.getElementById('flag-btn-text').textContent = flagged[currentIdx] ? 'Marcada' : 'Marcar para revisar';
 
-      // Botão de flag/revisão
-      const flagBtn = document.getElementById('flag-btn');
-      const flagText = document.getElementById('flag-btn-text');
-      if (flaggedQuestions[currentIdx]) {
-        flagBtn.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-800');
-        flagText.textContent = 'Marcada p/ revisão';
-      } else {
-        flagBtn.classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-800');
-        flagText.textContent = 'Marcar para revisar';
-      }
-
-      // Botão limpar marcação (desabilita se já finalizou)
-      const clearBtn = document.getElementById('clear-btn');
-      clearBtn.style.display = isFinished ? 'none' : 'inline-block';
-
-      // Renderizar Alternativas
-      const optionsContainer = document.getElementById('q-options');
-      optionsContainer.innerHTML = '';
+      const optsEl = document.getElementById('q-options');
       const letters = ['A', 'B', 'C', 'D', 'E'];
-
-      q.options.forEach((optText, idx) => {
+      optsEl.innerHTML = q.options.map((opt, idx) => {
         const isSelected = userAnswers[currentIdx] === idx;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-
-        let containerClass = 'w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ';
-        let badgeClass = 'w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ';
-
-        if (!isFinished) {
-          // MODO PROVA REAL: SEM SPOILERS (só mostra azul quando selecionado)
-          btn.onclick = () => selectOption(idx);
-          btn.classList.add('cursor-pointer');
-          if (isSelected) {
-            containerClass += 'border-blue-600 bg-blue-50/70 text-slate-900 shadow-xs';
-            badgeClass += 'bg-blue-600 text-white';
-          } else {
-            containerClass += 'border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700';
-            badgeClass += 'bg-slate-100 text-slate-600';
-          }
-        } else {
-          // MODO GABARITO APÓS FINALIZAR
-          const isCorrect = q.correct === idx;
-          if (isCorrect) {
-            containerClass += 'border-emerald-500 bg-emerald-50 text-emerald-950';
-            badgeClass += 'bg-emerald-600 text-white';
-          } else if (isSelected && !isCorrect) {
-            containerClass += 'border-rose-500 bg-rose-50 text-rose-950';
-            badgeClass += 'bg-rose-600 text-white';
-          } else {
-            containerClass += 'border-slate-200 bg-white text-slate-500 opacity-75';
-            badgeClass += 'bg-slate-100 text-slate-500';
-          }
+        let cls = 'border-slate-200 bg-white text-slate-800';
+        if (isFinished) {
+          if (idx === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+          else if (isSelected && idx !== q.correct) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+        } else if (isSelected) {
+          cls = 'border-blue-600 bg-blue-50 text-blue-900 font-semibold';
         }
-
-        btn.className = containerClass;
-        btn.innerHTML = `
-          <span class="${badgeClass}">${letters[idx]}</span>
-          <span class="text-sm sm:text-base leading-snug flex-1">${optText}</span>
+        return `
+          <button
+            onclick="selectOption(${idx})"
+            class="option-card w-full text-left p-4 rounded-xl border-2 flex items-start gap-3 cursor-pointer ${cls} ${isFinished ? 'disabled-opt' : ''}"
+          >
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="text-sm leading-relaxed">${opt}</span>
+          </button>
         `;
-        optionsContainer.appendChild(btn);
-      });
+      }).join('');
 
-      // Comentário (visível apenas após finalizar)
       const expBox = document.getElementById('q-explanation-box');
       if (isFinished) {
         expBox.classList.remove('hidden');
@@ -1407,36 +1251,26 @@
         expBox.classList.add('hidden');
       }
 
-      // Botões Anterior / Próxima
       document.getElementById('prev-btn').disabled = currentIdx === 0;
       document.getElementById('next-btn').disabled = currentIdx === activeQuestions.length - 1;
-
-      // Re-renderizar fórmulas matemáticas (MathJax)
-      if (window.MathJax && window.MathJax.typesetPromise) {
-        MathJax.typesetPromise([document.getElementById('q-text'), optionsContainer, expBox]).catch(() => {});
-      }
-
-      renderNavigator();
+      updateCountsAndNav();
     }
 
-    function selectOption(optIdx) {
+    function selectOption(idx) {
       if (isFinished) return;
-      userAnswers[currentIdx] = optIdx;
+      userAnswers[currentIdx] = idx;
       renderQuestion();
-      updateTopCounters();
     }
 
     function clearAnswer() {
       if (isFinished) return;
       userAnswers[currentIdx] = null;
       renderQuestion();
-      updateTopCounters();
     }
 
     function toggleFlag() {
-      flaggedQuestions[currentIdx] = !flaggedQuestions[currentIdx];
+      flagged[currentIdx] = !flagged[currentIdx];
       renderQuestion();
-      updateTopCounters();
     }
 
     function prevQuestion() {
@@ -1453,137 +1287,35 @@
       }
     }
 
-    function goToQuestion(idx) {
-      currentIdx = idx;
-      renderQuestion();
+    function updateCountsAndNav() {
+      const answered = userAnswers.filter(a => a !== null).length;
+      const total = activeQuestions.length;
+      document.getElementById('top-answered').textContent = answered;
+      document.getElementById('top-total-q').textContent = total;
+      document.getElementById('top-skipped').textContent = total - answered;
+      document.getElementById('nav-summary-text').textContent = `${answered}/${total}`;
+
+      document.getElementById('nav-grid').innerHTML = activeQuestions.map((q, idx) => {
+        let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+        if (isFinished) {
+          cls = userAnswers[idx] === q.correct
+            ? 'bg-emerald-500 text-white border-emerald-600'
+            : (userAnswers[idx] !== null ? 'bg-rose-500 text-white border-rose-600' : 'bg-slate-200 text-slate-600');
+        } else if (userAnswers[idx] !== null) {
+          cls = 'bg-emerald-500 text-white border-emerald-600';
+        }
+        const ring = idx === currentIdx ? 'ring-2 ring-blue-500 ring-offset-1' : '';
+        return `
+          <button onclick="currentIdx=${idx};renderQuestion()" class="h-10 rounded-lg border text-xs font-bold cursor-pointer ${cls} ${ring}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
     }
 
-    // PULAR PARA A PRÓXIMA QUESTÃO EM BRANCO
-    function skipToNextUnanswered() {
-      for (let i = currentIdx + 1; i < activeQuestions.length; i++) {
-        if (userAnswers[i] === null) {
-          currentIdx = i;
-          renderQuestion();
-          return;
-        }
-      }
-      for (let i = 0; i < currentIdx; i++) {
-        if (userAnswers[i] === null) {
-          currentIdx = i;
-          renderQuestion();
-          return;
-        }
-      }
-      // Se todas foram respondidas, avança normalmente
-      nextQuestion();
-    }
-
-    // FILTROS DO CARTÃO-RESPOSTA
-    function setFilter(filter) {
-      currentFilter = filter;
-      ['all', 'skipped', 'flagged'].forEach(f => {
-        const el = document.getElementById(`filter-${f}`);
-        if (f === filter) {
-          el.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 text-white transition cursor-pointer';
-        } else {
-          el.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
-        }
-      });
-      renderNavigator();
-    }
-
-    // RENDERIZAR GRADE DO CARTÃO-RESPOSTA
-    function renderNavigator() {
-      const gridPt = document.getElementById('grid-pt');
-      const gridMat = document.getElementById('grid-mat');
-      const gridTec = document.getElementById('grid-tec');
-      gridPt.innerHTML = '';
-      gridMat.innerHTML = '';
-      gridTec.innerHTML = '';
-
-      activeQuestions.forEach((q, idx) => {
-        const isAnswered = userAnswers[idx] !== null;
-        const isFlagged = flaggedQuestions[idx];
-        const isCurrent = idx === currentIdx;
-
-        // Aplicar filtro
-        if (currentFilter === 'skipped' && isAnswered) return;
-        if (currentFilter === 'flagged' && !isFlagged) return;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => goToQuestion(idx);
-        btn.textContent = String(q.id).padStart(2, '0');
-
-        let cls = 'relative h-9 rounded-lg text-xs font-bold transition flex items-center justify-center cursor-pointer ';
-
-        if (!isFinished) {
-          if (isAnswered) {
-            cls += 'bg-emerald-500 text-white hover:bg-emerald-600';
-          } else {
-            cls += 'bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200';
-          }
-        } else {
-          if (!isAnswered) {
-            cls += 'bg-slate-200 text-slate-600';
-          } else if (userAnswers[idx] === q.correct) {
-            cls += 'bg-emerald-500 text-white';
-          } else {
-            cls += 'bg-rose-500 text-white';
-          }
-        }
-
-        if (isCurrent) {
-          cls += ' ring-2 ring-offset-1 ring-blue-600 scale-105';
-        }
-
-        btn.className = cls;
-
-        // Bolinha âmbar se estiver marcada para revisão
-        if (isFlagged) {
-          const dot = document.createElement('span');
-          dot.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white';
-          btn.appendChild(dot);
-        }
-
-        if (q.id <= 15) gridPt.appendChild(btn);
-        else if (q.id <= 30) gridMat.appendChild(btn);
-        else gridTec.appendChild(btn);
-      });
-
-      updateTopCounters();
-    }
-
-    function updateTopCounters() {
-      const answeredCount = userAnswers.filter(a => a !== null).length;
-      const skippedCount = activeQuestions.length - answeredCount;
-      const flaggedCount = flaggedQuestions.filter(Boolean).length;
-
-      document.getElementById('top-answered').textContent = answeredCount;
-      document.getElementById('top-skipped').textContent = skippedCount;
-      document.getElementById('nav-summary-text').textContent = `${answeredCount}/${activeQuestions.length} feitas`;
-      document.getElementById('count-ans').textContent = answeredCount;
-      document.getElementById('count-skip').textContent = skippedCount;
-      document.getElementById('count-flag').textContent = flaggedCount;
-    }
-
-    // FINALIZAÇÃO DA PROVA
     function openFinishModal() {
-      const answeredCount = userAnswers.filter(a => a !== null).length;
-      const skippedCount = activeQuestions.length - answeredCount;
-      const flaggedCount = flaggedQuestions.filter(Boolean).length;
-
-      document.getElementById('modal-answered').textContent = answeredCount;
-      document.getElementById('modal-skipped').textContent = skippedCount;
-
-      const flagWarn = document.getElementById('modal-flag-warning');
-      if (flaggedCount > 0) {
-        flagWarn.classList.remove('hidden');
-        document.getElementById('modal-flagged').textContent = flaggedCount;
-      } else {
-        flagWarn.classList.add('hidden');
-      }
-
+      document.getElementById('modal-answered').textContent = userAnswers.filter(a => a !== null).length;
+      document.getElementById('modal-total-q').textContent = activeQuestions.length;
       document.getElementById('finish-modal').classList.remove('hidden');
     }
 
@@ -1591,98 +1323,50 @@
       document.getElementById('finish-modal').classList.add('hidden');
     }
 
-    function confirmFinishExam(timeExpired = false) {
+    async function confirmFinishExam() {
       closeFinishModal();
-      isFinished = true;
       clearInterval(timerInterval);
+      isFinished = true;
 
-      // Calcular notas por disciplina
-      let pt = 0, mat = 0, tec = 0, wrong = 0, blank = 0;
-      let ptTotal = 0, matTotal = 0, tecTotal = 0;
-
+      let score = 0;
+      const stats = { pt: { r: 0, w: 0 }, mat: { r: 0, w: 0 }, tec: { r: 0, w: 0 } };
       activeQuestions.forEach((q, idx) => {
-        if (q.id <= 15) ptTotal++;
-        else if (q.id <= 30) matTotal++;
-        else tecTotal++;
-
-        const ans = userAnswers[idx];
-        if (ans === null) {
-          blank++;
-        } else if (ans === q.correct) {
-          if (q.id <= 15) pt++;
-          else if (q.id <= 30) mat++;
-          else tec++;
-        } else {
-          wrong++;
+        if (userAnswers[idx] === q.correct) {
+          score++;
+          stats[q.subject].r++;
+        } else if (userAnswers[idx] !== null) {
+          stats[q.subject].w++;
         }
       });
 
-      const total = pt + mat + tec;
-      const pct = Math.round((total / activeQuestions.length) * 100);
-      const elapsed = totalSeconds - Math.max(0, remainingSeconds);
-
-      document.getElementById('score-total').textContent = `${total}/${activeQuestions.length}`;
-      document.getElementById('score-percent').textContent = `${pct}%`;
-      document.getElementById('score-pt').textContent = `${pt}/${ptTotal}`;
-      document.getElementById('score-mat').textContent = `${mat}/${matTotal}`;
-      document.getElementById('score-tec').textContent = `${tec}/${tecTotal}`;
-      document.getElementById('card-score-pt').classList.toggle('hidden', ptTotal === 0);
-      document.getElementById('card-score-mat').classList.toggle('hidden', matTotal === 0);
-      document.getElementById('card-score-tec').classList.toggle('hidden', tecTotal === 0);
-
-      document.getElementById('time-used-text').textContent = timeExpired
-        ? `Tempo esgotado! Prova encerrada automaticamente às ${formatTime(totalSeconds)}.`
-        : `Tempo utilizado: ${formatTime(elapsed)} (restavam ${formatTime(remainingSeconds)})`;
-
-      document.getElementById('count-right').textContent = total;
-      document.getElementById('count-wrong').textContent = wrong;
-      document.getElementById('count-blank-end').textContent = blank;
-
-      // Atualizar interface para modo revisão
-      document.getElementById('header-status-badge').textContent = 'Prova Finalizada • Modo Revisão';
-      document.getElementById('header-status-badge').className = 'text-xs font-bold text-emerald-600';
-      document.getElementById('pause-btn').classList.add('hidden');
+      const percent = Math.round((score / activeQuestions.length) * 100);
+      document.getElementById('score-total').textContent = score + '/' + activeQuestions.length;
+      document.getElementById('score-percent').textContent = percent + '%';
+      document.getElementById('time-used-text').textContent = 'Concurso: ' + currentContest;
+      document.getElementById('result-panel').classList.remove('hidden');
       document.getElementById('finish-btn').classList.add('hidden');
-      document.getElementById('summary-btn').classList.remove('hidden');
-      document.getElementById('skip-btn').classList.add('hidden');
-      document.getElementById('legend-running').classList.add('hidden');
-      document.getElementById('legend-finished').classList.remove('hidden');
-      document.getElementById('result-panel').classList.remove('hidden');
+      document.getElementById('pause-btn').classList.add('hidden');
 
-      setFilter('all');
-      currentIdx = 0;
+      const record = {
+        contest: currentContest,
+        score: score,
+        total: activeQuestions.length,
+        percent: percent,
+        stats: stats,
+        date: new Date().toLocaleDateString('pt-BR'),
+        createdAt: Date.now()
+      };
+      allHistory.unshift(record);
+      localStorage.setItem('mconcurso_history', JSON.stringify(allHistory));
+
+      if (window.cloudDb) {
+        try {
+          const { db, collection, addDoc } = window.cloudDb;
+          await addDoc(collection(db, 'tentativas'), record);
+        } catch (e) {}
+      }
+
       renderQuestion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showResultBanner() {
-      document.getElementById('result-panel').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetExam() {
-      isFinished = false;
-      isPaused = false;
-      remainingSeconds = TOTAL_SECONDS;
-      currentIdx = 0;
-      userAnswers = new Array(QUESTIONS.length).fill(null);
-      flaggedQuestions = new Array(QUESTIONS.length).fill(false);
-
-      document.getElementById('timer-display').textContent = '04:00:00';
-      document.getElementById('timer-box').className = 'flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl shadow-inner';
-      document.getElementById('header-status-badge').textContent = 'Modo Prova Real • Sem Spoilers';
-      document.getElementById('header-status-badge').className = 'text-xs font-medium text-blue-600';
-      document.getElementById('pause-btn').classList.remove('hidden');
-      document.getElementById('finish-btn').classList.remove('hidden');
-      document.getElementById('summary-btn').classList.add('hidden');
-      document.getElementById('skip-btn').classList.remove('hidden');
-      document.getElementById('legend-running').classList.remove('hidden');
-      document.getElementById('legend-finished').classList.add('hidden');
-      document.getElementById('result-panel').classList.add('hidden');
-
-      setFilter('all');
-      renderQuestion();
-      startTimer();
     }
   </script>
 </body>

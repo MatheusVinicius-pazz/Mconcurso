@@ -1444,6 +1444,128 @@
       renderQuestion();
     }
 
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < activeQuestions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+
+    function goToQuestion(idx) {
+      currentIdx = idx;
+      renderQuestion();
+    }
+
+    function updateCountsAndNav() {
+      const total = activeQuestions.length;
+      const answered = userAnswers.filter(a => a !== null).length;
+      const skipped = total - answered;
+
+      document.getElementById('top-answered').textContent = answered;
+      document.getElementById('top-total-q').textContent = total;
+      document.getElementById('top-skipped').textContent = skipped;
+      document.getElementById('nav-summary-text').textContent = `${answered}/${total}`;
+
+      const navGrid = document.getElementById('nav-grid');
+      navGrid.innerHTML = activeQuestions.map((q, idx) => {
+        const isCurrent = idx === currentIdx;
+        const isAnswered = userAnswers[idx] !== null;
+        const isFlag = flagged[idx];
+
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        if (isFinished) {
+          if (userAnswers[idx] === q.correct) cls = 'bg-emerald-500 text-white border-emerald-600';
+          else if (isAnswered) cls = 'bg-rose-500 text-white border-rose-600';
+          else cls = 'bg-slate-200 text-slate-600 border-slate-300';
+        } else if (isCurrent) {
+          cls = 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-200';
+        } else if (isFlag) {
+          cls = 'bg-amber-400 text-amber-950 border-amber-500';
+        } else if (isAnswered) {
+          cls = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        }
+
+        return `
+          <button
+            onclick="goToQuestion(${idx})"
+            class="h-9 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}"
+          >
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openFinishModal() {
+      const answered = userAnswers.filter(a => a !== null).length;
+      document.getElementById('modal-answered').textContent = answered;
+      document.getElementById('modal-total-q').textContent = activeQuestions.length;
+      document.getElementById('finish-modal').classList.remove('hidden');
+    }
+
+    function closeFinishModal() {
+      document.getElementById('finish-modal').classList.add('hidden');
+    }
+
+    async function confirmFinishExam() {
+      closeFinishModal();
+      clearInterval(timerInterval);
+      isFinished = true;
+
+      let score = 0;
+      const stats = { pt: { r: 0, w: 0 }, mat: { r: 0, w: 0 }, tec: { r: 0, w: 0 } };
+
+      activeQuestions.forEach((q, idx) => {
+        const isRight = userAnswers[idx] === q.correct;
+        if (isRight) {
+          score++;
+          if (stats[q.subject]) stats[q.subject].r++;
+        } else if (userAnswers[idx] !== null) {
+          if (stats[q.subject]) stats[q.subject].w++;
+        }
+      });
+
+      const total = activeQuestions.length;
+      const percent = total ? Math.round((score / total) * 100) : 0;
+
+      document.getElementById('score-total').textContent = `${score}/${total}`;
+      document.getElementById('score-percent').textContent = `${percent}%`;
+      document.getElementById('time-used-text').textContent = `Tempo restante: ${formatTime(Math.max(0, remainingSeconds))}`;
+      document.getElementById('result-panel').classList.remove('hidden');
+      document.getElementById('finish-btn').classList.add('hidden');
+      document.getElementById('pause-btn').classList.add('hidden');
+
+      const record = {
+        contest: currentContest,
+        score: score,
+        total: total,
+        percent: percent,
+        stats: stats,
+        date: new Date().toLocaleString('pt-BR'),
+        createdAt: Date.now()
+      };
+
+      allHistory.unshift(record);
+      localStorage.setItem('mconcurso_history', JSON.stringify(allHistory));
+
+      if (window.cloudDb) {
+        try {
+          const { db, collection, addDoc } = window.cloudDb;
+          await addDoc(collection(db, 'tentativas'), record);
+        } catch (err) {}
+      }
+
+      renderQuestion();
+      renderDashboard();
+    }
+
     // Mantém o usuário logado ao atualizar a página (F5)
     window.addEventListener('DOMContentLoaded', () => {
       if (localStorage.getItem('mconcurso_logged_in') === 'true') {

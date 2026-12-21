@@ -32,6 +32,9 @@
     <div class="max-w-2xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-10">
       <div class="flex items-center gap-3 mb-4">
         <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
+          Simulado Oficial • IBGE 2027
+        </span>
+      </div>
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-xs sm:text-sm text-amber-900 space-y-1.5">
         <p class="font-bold">Regras deste Simulado:</p>
         <ul class="list-disc pl-5 space-y-1">
@@ -1568,20 +1571,6 @@
     function openFinishModal() {
       const answeredCount = userAnswers.filter(a => a !== null).length;
       const skippedCount = activeQuestions.length - answeredCount;
-      const flaggedCount = flaggedQuestions.filter(Boolean).length;
-
-      document.getElementById('top-answered').textContent = answeredCount;
-      document.getElementById('top-skipped').textContent = skippedCount;
-      document.getElementById('nav-summary-text').textContent = `${answeredCount}/60 feitas`;
-      document.getElementById('count-ans').textContent = answeredCount;
-      document.getElementById('count-skip').textContent = skippedCount;
-      document.getElementById('count-flag').textContent = flaggedCount;
-    }
-
-    // FINALIZAÇÃO DA PROVA
-    function openFinishModal() {
-      const answeredCount = userAnswers.filter(a => a !== null).length;
-      const skippedCount = QUESTIONS.length - answeredCount;
       const flaggedCount = flaggedQuestions.filter(Boolean).length;
 
       document.getElementById('modal-answered').textContent = answeredCount;

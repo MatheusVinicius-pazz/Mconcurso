@@ -307,6 +307,98 @@
             </button>
           </div>
         </div>
+
+        <!-- ===== ALIMENTAR BANCO DE QUESTÕES & LEMBRETE DE ATUALIZAÇÃO ===== -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Alimentar Banco de Questões</h3>
+              <p class="text-xs text-slate-500">Adicione questões novas para manter o simulado sempre atualizado.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-slate-600">Renovar a cada:</span>
+              <select
+                id="update-interval-days"
+                onchange="saveUpdateInterval()"
+                class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none"
+              >
+                <option value="3">3 dias</option>
+                <option value="7" selected>7 dias</option>
+                <option value="15">15 dias</option>
+                <option value="30">30 dias</option>
+              </select>
+              <span id="update-reminder-badge" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                Em dia
+              </span>
+            </div>
+          </div>
+
+          <form onsubmit="addNewQuestion(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-3">
+              <div>
+                <label for="new-q-subject" class="block text-xs font-bold text-slate-700 mb-1">Disciplina</label>
+                <select
+                  id="new-q-subject"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-500"
+                >
+                  <option value="pt">Língua Portuguesa</option>
+                  <option value="mat">Matemática</option>
+                  <option value="tec">Conhecimentos Técnicos</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-q-text" class="block text-xs font-bold text-slate-700 mb-1">Enunciado da questão</label>
+                <textarea
+                  id="new-q-text"
+                  rows="4"
+                  required
+                  placeholder="Digite ou cole o enunciado da nova questão..."
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500"
+                ></textarea>
+              </div>
+              <div>
+                <label for="new-q-explanation" class="block text-xs font-bold text-slate-700 mb-1">Comentário / Explicação (opcional)</label>
+                <textarea
+                  id="new-q-explanation"
+                  rows="2"
+                  placeholder="Explique por que a alternativa está correta..."
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-slate-700 mb-1">Alternativas (A a E) e Gabarito</div>
+              <input id="new-q-opt-0" type="text" required placeholder="Alternativa A" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+              <input id="new-q-opt-1" type="text" required placeholder="Alternativa B" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+              <input id="new-q-opt-2" type="text" required placeholder="Alternativa C" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+              <input id="new-q-opt-3" type="text" required placeholder="Alternativa D" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+              <input id="new-q-opt-4" type="text" required placeholder="Alternativa E" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+
+              <div class="flex items-center gap-3 pt-1">
+                <label for="new-q-correct" class="text-xs font-bold text-slate-700 whitespace-nowrap">Gabarito correto:</label>
+                <select
+                  id="new-q-correct"
+                  class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-emerald-700 outline-none focus:border-emerald-500"
+                >
+                  <option value="0">Alternativa A</option>
+                  <option value="1">Alternativa B</option>
+                  <option value="2">Alternativa C</option>
+                  <option value="3">Alternativa D</option>
+                  <option value="4">Alternativa E</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full mt-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer"
+              >
+                + Salvar Nova Questão no Simulado
+              </button>
+              <p id="new-q-feedback" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"></p>
+            </div>
+          </form>
+        </div>
       </section>
     </main>
   </div>
@@ -447,6 +539,7 @@
       window.cloudDb = { db, collection, addDoc, getDocs, query, orderBy };
       document.getElementById('cloud-status-badge').textContent = 'Online (mconcurso)';
       window.loadCloudHistory();
+      window.loadCustomQuestions();
     } catch (err) {
       document.getElementById('cloud-status-badge').textContent = 'Modo Local (offline)';
       document.getElementById('cloud-status-badge').className = 'text-sm font-bold text-amber-600 mt-2';
@@ -1004,6 +1097,7 @@
     ];
 
     let allHistory = JSON.parse(localStorage.getItem('mconcurso_history') || '[]');
+    let customQuestions = JSON.parse(localStorage.getItem('mconcurso_custom_questions') || '[]');
     let activeQuestions = [];
     let currentContest = 'IBGE 2027';
     let userAnswers = [];
@@ -1014,11 +1108,70 @@
     let remainingSeconds = 3600;
     let timerInterval = null;
 
+    function getAllQuestions() {
+      return [...QUESTION_BANK, ...customQuestions];
+    }
+
+    function saveUpdateInterval() {
+      const days = document.getElementById('update-interval-days').value;
+      localStorage.setItem('mconcurso_update_interval', days);
+      updateReminderBadge();
+    }
+
+    function updateReminderBadge() {
+      const badge = document.getElementById('update-reminder-badge');
+      const intervalEl = document.getElementById('update-interval-days');
+      if (!badge || !intervalEl) return;
+
+      const savedInterval = parseInt(localStorage.getItem('mconcurso_update_interval') || '7', 10);
+      intervalEl.value = String(savedInterval);
+
+      const lastUpdate = parseInt(localStorage.getItem('mconcurso_last_q_update') || '0', 10);
+      if (!lastUpdate) {
+        badge.textContent = 'Adicione questões novas';
+        badge.className = 'px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-bold';
+        return;
+      }
+
+      const daysPassed = Math.floor((Date.now() - lastUpdate) / (1000 * 60 * 60 * 24));
+      if (daysPassed >= savedInterval) {
+        badge.textContent = `Hora de renovar (${daysPassed}d)`;
+        badge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold';
+      } else {
+        badge.textContent = `Em dia (${daysPassed}/${savedInterval}d)`;
+        badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('mconcurso_logged_in');
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-painel').classList.toggle('hidden', tab !== 'painel');
+      document.getElementById('tab-simulados').classList.toggle('hidden', tab !== 'simulados');
+      document.getElementById('config-screen').classList.add('hidden');
+
+      const btnPainel = document.getElementById('tab-btn-painel');
+      const btnSimulados = document.getElementById('tab-btn-simulados');
+      if (tab === 'painel') {
+        btnPainel.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnSimulados.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderDashboard();
+      } else {
+        btnSimulados.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnPainel.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+    }
+
     function handleLogin(e) {
-      e.preventDefault();
-      const user = document.getElementById('login-user').value.trim();
-      const pass = document.getElementById('login-pass').value;
+      if (e) e.preventDefault();
+      const user = document.getElementById('login-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value.trim();
       if (user === 'matheus123zn' && pass === 'matheus2014') {
+        localStorage.setItem('mconcurso_logged_in', 'true');
         document.getElementById('login-error').classList.add('hidden');
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.remove('hidden');
@@ -1028,33 +1181,61 @@
       }
     }
 
-    function logout() {
-      clearInterval(timerInterval);
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('exam-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-    }
+    window.loadCustomQuestions = async function() {
+      if (!window.cloudDb) return;
+      try {
+        const { db, collection, getDocs } = window.cloudDb;
+        const snap = await getDocs(collection(db, 'questoes_customizadas'));
+        const items = [];
+        snap.forEach(doc => items.push(doc.data()));
+        if (items.length > 0) {
+          customQuestions = items;
+          localStorage.setItem('mconcurso_custom_questions', JSON.stringify(customQuestions));
+          updateConfigSummary();
+        }
+      } catch (e) {}
+    };
 
-    function switchTab(tab) {
-      const painel = document.getElementById('tab-painel');
-      const simulados = document.getElementById('tab-simulados');
-      const config = document.getElementById('config-screen');
-      const btnP = document.getElementById('tab-btn-painel');
-      const btnS = document.getElementById('tab-btn-simulados');
+    async function addNewQuestion(e) {
+      e.preventDefault();
+      const subject = document.getElementById('new-q-subject').value;
+      const subjectLabels = { pt: 'Língua Portuguesa', mat: 'Matemática', tec: 'Conhecimentos Técnicos' };
+      const newQ = {
+        contest: currentContest,
+        subject: subject,
+        subjectLabel: subjectLabels[subject],
+        text: document.getElementById('new-q-text').value.trim(),
+        options: [
+          document.getElementById('new-q-opt-0').value.trim(),
+          document.getElementById('new-q-opt-1').value.trim(),
+          document.getElementById('new-q-opt-2').value.trim(),
+          document.getElementById('new-q-opt-3').value.trim(),
+          document.getElementById('new-q-opt-4').value.trim()
+        ],
+        correct: parseInt(document.getElementById('new-q-correct').value, 10),
+        explanation: document.getElementById('new-q-explanation').value.trim() || 'Questão cadastrada manualmente no Mconcurso.',
+        createdAt: Date.now()
+      };
 
-      config.classList.add('hidden');
-      if (tab === 'painel') {
-        painel.classList.remove('hidden');
-        simulados.classList.add('hidden');
-        btnP.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
-        btnS.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        renderDashboard();
-      } else {
-        painel.classList.add('hidden');
-        simulados.classList.remove('hidden');
-        btnS.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
-        btnP.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      customQuestions.push(newQ);
+      localStorage.setItem('mconcurso_custom_questions', JSON.stringify(customQuestions));
+      localStorage.setItem('mconcurso_last_q_update', String(Date.now()));
+
+      if (window.cloudDb) {
+        try {
+          const { db, collection, addDoc } = window.cloudDb;
+          await addDoc(collection(db, 'questoes_customizadas'), newQ);
+        } catch (err) {}
       }
+
+      e.target.reset();
+      updateConfigSummary();
+      updateReminderBadge();
+
+      const fb = document.getElementById('new-q-feedback');
+      fb.textContent = 'Questão adicionada com sucesso ao simulado!';
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 3500);
     }
 
     function openContestConfig(contestName) {
@@ -1064,6 +1245,7 @@
       document.getElementById('config-screen').classList.remove('hidden');
       document.getElementById('config-title').textContent = `Configurar Simulado — ${contestName}`;
       updateConfigSummary();
+      updateReminderBadge();
     }
 
     function getSelectedSubjects() {
@@ -1076,7 +1258,7 @@
 
     function updateConfigSummary() {
       const selected = getSelectedSubjects();
-      const count = QUESTION_BANK.filter(q => q.contest === currentContest && selected.includes(q.subject)).length;
+      const count = getAllQuestions().filter(q => q.contest === currentContest && selected.includes(q.subject)).length;
       document.getElementById('config-q-count').textContent = count;
       document.getElementById('config-start-btn').disabled = count === 0;
     }
@@ -1149,7 +1331,7 @@
       const selected = getSelectedSubjects();
       if (selected.length === 0) return;
 
-      activeQuestions = QUESTION_BANK.filter(q => q.contest === contestName && selected.includes(q.subject));
+      activeQuestions = getAllQuestions().filter(q => q.contest === contestName && selected.includes(q.subject));
       if (document.getElementById('config-shuffle').checked) {
         activeQuestions = [...activeQuestions].sort(() => Math.random() - 0.5);
       }
@@ -1262,101 +1444,14 @@
       renderQuestion();
     }
 
-    function prevQuestion() {
-      if (currentIdx > 0) {
-        currentIdx--;
-        renderQuestion();
+    // Mantém o usuário logado ao atualizar a página (F5)
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('mconcurso_logged_in') === 'true') {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        renderDashboard();
       }
-    }
-
-    function nextQuestion() {
-      if (currentIdx < activeQuestions.length - 1) {
-        currentIdx++;
-        renderQuestion();
-      }
-    }
-
-    function updateCountsAndNav() {
-      const answered = userAnswers.filter(a => a !== null).length;
-      const total = activeQuestions.length;
-      document.getElementById('top-answered').textContent = answered;
-      document.getElementById('top-total-q').textContent = total;
-      document.getElementById('top-skipped').textContent = total - answered;
-      document.getElementById('nav-summary-text').textContent = `${answered}/${total}`;
-
-      document.getElementById('nav-grid').innerHTML = activeQuestions.map((q, idx) => {
-        let cls = 'bg-slate-100 text-slate-700 border-slate-200';
-        if (isFinished) {
-          cls = userAnswers[idx] === q.correct
-            ? 'bg-emerald-500 text-white border-emerald-600'
-            : (userAnswers[idx] !== null ? 'bg-rose-500 text-white border-rose-600' : 'bg-slate-200 text-slate-600');
-        } else if (userAnswers[idx] !== null) {
-          cls = 'bg-emerald-500 text-white border-emerald-600';
-        }
-        const ring = idx === currentIdx ? 'ring-2 ring-blue-500 ring-offset-1' : '';
-        return `
-          <button onclick="currentIdx=${idx};renderQuestion()" class="h-10 rounded-lg border text-xs font-bold cursor-pointer ${cls} ${ring}">
-            ${idx + 1}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function openFinishModal() {
-      document.getElementById('modal-answered').textContent = userAnswers.filter(a => a !== null).length;
-      document.getElementById('modal-total-q').textContent = activeQuestions.length;
-      document.getElementById('finish-modal').classList.remove('hidden');
-    }
-
-    function closeFinishModal() {
-      document.getElementById('finish-modal').classList.add('hidden');
-    }
-
-    async function confirmFinishExam() {
-      closeFinishModal();
-      clearInterval(timerInterval);
-      isFinished = true;
-
-      let score = 0;
-      const stats = { pt: { r: 0, w: 0 }, mat: { r: 0, w: 0 }, tec: { r: 0, w: 0 } };
-      activeQuestions.forEach((q, idx) => {
-        if (userAnswers[idx] === q.correct) {
-          score++;
-          stats[q.subject].r++;
-        } else if (userAnswers[idx] !== null) {
-          stats[q.subject].w++;
-        }
-      });
-
-      const percent = Math.round((score / activeQuestions.length) * 100);
-      document.getElementById('score-total').textContent = score + '/' + activeQuestions.length;
-      document.getElementById('score-percent').textContent = percent + '%';
-      document.getElementById('time-used-text').textContent = 'Concurso: ' + currentContest;
-      document.getElementById('result-panel').classList.remove('hidden');
-      document.getElementById('finish-btn').classList.add('hidden');
-      document.getElementById('pause-btn').classList.add('hidden');
-
-      const record = {
-        contest: currentContest,
-        score: score,
-        total: activeQuestions.length,
-        percent: percent,
-        stats: stats,
-        date: new Date().toLocaleDateString('pt-BR'),
-        createdAt: Date.now()
-      };
-      allHistory.unshift(record);
-      localStorage.setItem('mconcurso_history', JSON.stringify(allHistory));
-
-      if (window.cloudDb) {
-        try {
-          const { db, collection, addDoc } = window.cloudDb;
-          await addDoc(collection(db, 'tentativas'), record);
-        } catch (e) {}
-      }
-
-      renderQuestion();
-    }
+    });
   </script>
 </body>
 </html>
